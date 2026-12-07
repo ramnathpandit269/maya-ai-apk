@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Maya AI</string>
+    <string name="status_standby">STANDBY</string>
+    <string name="status_listening">LISTENING</string>
+    <string name="status_thinking">PROCESSING</string>
+    <string name="status_speaking">SPEAKING</string>
+    <string name="hint_command_input">कमांड बोलें या टाइप करें…</string>
+    <string name="action_send">भेजें</string>
+    <string name="action_settings">सेटिंग्स</string>
+    <string name="action_overlay">ओवरले</string>
+    <string name="action_web_hud">Web HUD</string>
+    <string name="action_native_hud">Native HUD</string>
+    <string name="action_clear_log">साफ़ करें</string>
+    <string name="action_download_zip">Download Full Android Project (.ZIP)</string>
+    <string name="action_share_zip">Share .ZIP</string>
+    <string name="cd_settings_button">Open Maya settings</string>
+    <string name="cd_overlay_button">Toggle floating overlay orb</string>
+    <string name="cd_web_hud_button">Switch between Native HUD and Web HUD preview</string>
+    <string name="cd_mic_button">Start or stop voice listening</string>
+    <string name="cd_send_button">Send command</string>
+    <string name="cd_orb_core">Maya voice core orb, tap to listen</string>
+    <string name="cd_avatar_image">Custom assistant orb photo</string>
+    <string name="cd_delete_item">Delete entry</string>
+    <string name="cd_edit_item">Edit entry</string>
+    <string name="cd_toggle_api_key">Toggle API key visibility</string>
+    <string name="cd_close_settings">Close settings</string>
+    <string name="overlay_notification_channel">Maya Floating Assistant</string>
+    <string name="overlay_notification_title">Maya Overlay Active</string>
+    <string name="overlay_notification_text">Tap the floating orb anytime for instant voice commands.</string>
+</resources>
