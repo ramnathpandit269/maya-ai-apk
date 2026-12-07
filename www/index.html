@@ -2,2473 +2,756 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ठेकेदार प्रो – लेबर ठेकेदार एडिशन</title>
-
-  <!-- Hindi Typography: Noto Sans Devanagari -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <title>MAYA // Personal AI Command Center</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg-void: #050811;
+      --bg-panel: rgba(10, 17, 34, 0.78);
+      --bg-glass: rgba(14, 24, 48, 0.65);
+      --cyan: #00f3ff;
+      --cyan-dim: rgba(0, 243, 255, 0.16);
+      --cyan-border: rgba(0, 243, 255, 0.30);
+      --blue: #2563eb;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.18);
+      --crimson: #ff1e3c;
+      --crimson-deep: #990a1e;
+      --crimson-dim: rgba(255, 30, 60, 0.22);
+      --danger: #ef4444;
+      --text-primary: #e6f4ff;
+      --text-secondary: #8ba3c7;
+      --text-muted: #587094;
+      --font-hud: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, "Noto Sans Devanagari", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
     }
 
-    body {
-      font-family: 'Noto Sans Devanagari', system-ui, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      overflow-x: hidden;
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      background-color: var(--bg-void); color: var(--text-primary);
+      font-family: var(--font-hud); line-height: 1.45;
     }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.2s ease-out forwards;
+    .hud-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(0, 243, 255, 0.10) 0%, transparent 50%),
+        radial-gradient(circle at 82% 85%, rgba(37, 99, 235, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 12% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+        var(--bg-void);
     }
 
-    /* Clean Hindi PDF Print Layout */
-    #print-report-container { display: none; }
-    @media print {
-      body * { visibility: hidden !important; }
-      #print-report-container, #print-report-container * { visibility: visible !important; }
-      #print-report-container {
-        display: block !important;
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        background: #ffffff !important;
-        color: #0f172a !important;
-        padding: 20px;
-      }
+    .hud-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(0, 243, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 243, 255, 0.045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: radial-gradient(circle at 50% 42%, black 35%, transparent 92%);
+      -webkit-mask-image: radial-gradient(circle at 50% 42%, black 35%, transparent 92%);
     }
+
+    .app-shell {
+      position: relative; z-index: 1; display: flex; flex-direction: column;
+      height: 100%; height: 100dvh; max-width: 920px; margin: 0 auto;
+      padding: 8px 12px 10px; gap: 10px;
+    }
+
+    .hud-panel {
+      position: relative; background: var(--bg-panel);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 243, 255, 0.18); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .hud-panel::before, .hud-panel::after {
+      content: ""; position: absolute; width: 11px; height: 11px; pointer-events: none; opacity: 0.75;
+    }
+    .hud-panel::before { top: -1px; left: -1px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); border-top-left-radius: 6px; }
+    .hud-panel::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); border-bottom-right-radius: 6px; }
+
+    .top-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; flex-shrink: 0; }
+    .brand-cluster { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-emblem {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: radial-gradient(circle, rgba(0, 243, 255, 0.25), rgba(37, 99, 235, 0.16));
+      border: 1px solid var(--cyan-border); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .assistant-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-primary); }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+      padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono);
+      font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: var(--emerald);
+    }
+    .status-badge[data-state="listening"] { background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
+    .status-badge[data-state="processing"] { background: rgba(37, 99, 235, 0.22); border-color: rgba(0, 243, 255, 0.45); color: var(--cyan); }
+    .status-badge[data-state="speaking"] { background: var(--cyan-dim); border-color: rgba(0, 243, 255, 0.55); color: var(--cyan); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .hud-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 36px; padding: 0 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--cyan-border); background: rgba(0, 243, 255, 0.08);
+      color: var(--text-primary); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .hud-btn:active { transform: scale(0.96); }
+
+    /* Center Giant Cyber-Neural Orb / Crimson Maya Photo Orb */
+    .core-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 12px 8px; flex-shrink: 0; }
+    .reactor-wrap { position: relative; width: 174px; height: 174px; display: grid; place-items: center; cursor: pointer; user-select: none; }
+    .reactor-halo {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 30, 60, 0.28) 0%, rgba(0, 243, 255, 0.08) 54%, transparent 74%);
+      animation: idlePulse 3.0s infinite ease-in-out;
+    }
+    .ring { position: absolute; border-radius: 50%; pointer-events: none; }
+    .ring-outer { inset: 4px; border: 1.5px dashed rgba(255, 30, 60, 0.58); animation: spinCW 22s linear infinite; }
+    .ring-mid {
+      inset: 14px; border: 2.2px solid transparent; border-top-color: var(--crimson); border-bottom-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(255, 30, 60, 0.28); animation: spinCCW 9s linear infinite;
+    }
+    .ring-radar {
+      inset: 22px; border: 1px solid rgba(255, 30, 60, 0.34);
+      background: conic-gradient(from 0deg, rgba(255, 30, 60, 0.28) 0deg, transparent 74deg, transparent 360deg);
+      animation: spinCW 5.5s linear infinite;
+    }
+    .ring-crimson-pulse {
+      inset: 6px; border: 2.5px solid var(--crimson); opacity: 0; transform: scale(0.84);
+      box-shadow: 0 0 26px rgba(255, 30, 60, 0.72);
+    }
+    .reactor-core {
+      position: relative; z-index: 2; width: 118px; height: 118px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255, 30, 60, 0.30), rgba(0, 243, 255, 0.12) 48%, rgba(5, 8, 17, 0.98) 78%);
+      border: 2.2px solid rgba(255, 30, 60, 0.88);
+      box-shadow: 0 0 28px rgba(255, 30, 60, 0.45), inset 0 0 18px rgba(255, 30, 60, 0.25);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .orb-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center; border-radius: 50%; display: none; z-index: 2;
+    }
+    .orb-photo.visible { display: block; }
+    .core-sigil {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--cyan); box-shadow: 0 0 16px var(--cyan), inset 0 0 12px var(--crimson);
+      position: relative;
+    }
+    .core-sigil::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px var(--crimson); }
+    .wave-bars {
+      position: absolute; z-index: 3; bottom: 12px; display: flex; align-items: center; gap: 4px; height: 28px;
+      padding: 3px 8px; border-radius: 99px; background: rgba(5, 8, 17, 0.52); opacity: 0; transition: opacity 0.2s;
+    }
+    .wave-bar { width: 4px; height: 9px; border-radius: 99px; background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+    .wave-bar:nth-child(even) { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+    .reactor-wrap[data-state="listening"] .ring-crimson-pulse,
+    .reactor-wrap[data-state="speaking"] .ring-crimson-pulse {
+      animation: crimsonPulseExpand 1.15s infinite ease-out;
+    }
+    .reactor-wrap[data-state="listening"] .reactor-halo,
+    .reactor-wrap[data-state="speaking"] .reactor-halo {
+      background: radial-gradient(circle, rgba(255, 30, 60, 0.48) 0%, rgba(153, 10, 30, 0.22) 55%, transparent 76%);
+    }
+    .reactor-wrap[data-state="listening"] .ring-mid { border-top-color: var(--crimson); border-bottom-color: var(--cyan); animation-duration: 2.6s; }
+    .reactor-wrap[data-state="listening"] .reactor-core {
+      border-color: var(--crimson);
+      box-shadow: 0 0 38px rgba(255, 30, 60, 0.82), 0 0 14px rgba(255, 30, 60, 0.9);
+    }
+    .reactor-wrap[data-state="listening"] .wave-bars { opacity: 1; }
+    .reactor-wrap[data-state="listening"] .wave-bar { animation: eqBounce 0.50s infinite ease-in-out alternate; }
+
+    .reactor-wrap[data-state="speaking"] .ring-mid { border-top-color: var(--crimson); border-bottom-color: var(--cyan); animation-duration: 2.3s; }
+    .reactor-wrap[data-state="speaking"] .reactor-core {
+      border-color: var(--crimson);
+      box-shadow: 0 0 42px rgba(255, 30, 60, 0.88), 0 0 18px rgba(0, 243, 255, 0.4);
+    }
+    .reactor-wrap[data-state="speaking"] .wave-bars { opacity: 1; }
+    .reactor-wrap[data-state="speaking"] .wave-bar { animation: eqSpeak 0.42s infinite ease-in-out alternate; }
+
+    .reactor-wrap[data-state="processing"] .ring-mid { animation-duration: 1s; }
+    .wave-bar:nth-child(1) { animation-delay: 0.05s; }
+    .wave-bar:nth-child(2) { animation-delay: 0.18s; }
+    .wave-bar:nth-child(3) { animation-delay: 0s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.25s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.12s; }
+
+    .core-state-label { margin-top: 6px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); }
+
+    /* Comms Log */
+    .comms-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .comms-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid rgba(0, 243, 255, 0.12); background: rgba(5, 8, 17, 0.48); }
+    .comms-title { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.11em; color: var(--text-secondary); }
+    .clear-btn { background: transparent; border: 1px solid rgba(139, 163, 199, 0.28); color: var(--text-secondary); border-radius: 6px; padding: 3px 9px; font-size: 0.7rem; cursor: pointer; }
+    .comms-log { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+    .msg-meta { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); margin-bottom: 3px; }
+    .msg-bubble { padding: 10px 13px; border-radius: var(--radius-md); font-size: 0.9rem; line-height: 1.48; white-space: pre-wrap; word-wrap: break-word; }
+    .msg-row.user .msg-bubble { background: linear-gradient(135deg, rgba(37, 99, 235, 0.36), rgba(0, 243, 255, 0.16)); border: 1px solid rgba(37, 99, 235, 0.55); border-bottom-right-radius: 4px; }
+    .msg-row.assistant .msg-bubble { background: rgba(14, 24, 48, 0.84); border: 1px solid rgba(0, 243, 255, 0.25); border-bottom-left-radius: 4px; box-shadow: inset 2px 0 0 var(--cyan); }
+
+    .chips-bar { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 4px; flex-shrink: 0; scrollbar-width: none; }
+    .chips-bar::-webkit-scrollbar { display: none; }
+    .chip-btn { flex-shrink: 0; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(0, 243, 255, 0.28); background: rgba(10, 17, 34, 0.9); color: var(--cyan); font-size: 0.78rem; cursor: pointer; }
+
+    .command-bar { display: flex; align-items: center; gap: 8px; padding: 8px; flex-shrink: 0; }
+    .mic-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--cyan-border); background: rgba(0, 243, 255, 0.10); color: var(--cyan); font-size: 1.15rem; cursor: pointer; flex-shrink: 0; }
+    .mic-btn.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+    .command-input { flex: 1; min-width: 0; height: 44px; padding: 0 13px; border-radius: 12px; border: 1px solid rgba(0, 243, 255, 0.22); background: rgba(5, 8, 17, 0.8); color: var(--text-primary); font-size: 15px; outline: none; }
+    .send-btn { height: 44px; padding: 0 15px; border-radius: 12px; border: 1px solid rgba(0, 243, 255, 0.45); background: linear-gradient(135deg, rgba(0, 243, 255, 0.24), rgba(37, 99, 235, 0.38)); color: #fff; font-weight: 700; cursor: pointer; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .settings-modal {
+      width: 100%; max-width: 520px; max-height: 92dvh; display: flex; flex-direction: column;
+      background: rgba(8, 14, 29, 0.97); border: 1px solid var(--cyan-border); border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid rgba(0, 243, 255, 0.18); }
+    .modal-title { font-size: 0.98rem; font-weight: 700; color: var(--cyan); letter-spacing: 0.06em; }
+    .modal-close { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(139, 163, 199, 0.3); background: transparent; color: #fff; font-size: 1rem; cursor: pointer; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .section-box { padding: 12px; border-radius: 12px; border: 1px solid rgba(0, 243, 255, 0.16); background: rgba(14, 24, 48, 0.55); display: flex; flex-direction: column; gap: 10px; }
+    .section-title { font-family: var(--font-mono); font-size: 0.72rem; color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; }
+    .hud-input { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(0, 243, 255, 0.22); background: rgba(5, 8, 17, 0.88); color: var(--text-primary); font-size: 14px; outline: none; }
+    .row-2 { display: flex; gap: 8px; align-items: center; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(5, 8, 17, 0.72); border: 1px solid rgba(0, 243, 255, 0.14); font-size: 0.82rem; }
+    .danger-btn { border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-radius: 7px; padding: 5px 9px; font-size: 0.75rem; cursor: pointer; }
+    .primary-btn { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--cyan); background: linear-gradient(135deg, rgba(0, 243, 255, 0.24), rgba(37, 99, 235, 0.42)); color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .zip-btn { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(0, 243, 255, 0.18)); color: #ecfdf5; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .photo-preview { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--cyan); background: #050811; }
+
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes idlePulse { 0%, 100% { opacity: 0.65; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes crimsonPulseExpand { 0% { opacity: 0.92; transform: scale(0.84); } 100% { opacity: 0; transform: scale(1.16); } }
+    @keyframes eqBounce { 0% { height: 7px; } 100% { height: 24px; } }
+    @keyframes eqSpeak { 0% { height: 8px; } 100% { height: 26px; } }
   </style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+<body>
+  <div class="hud-bg"></div>
+  <div class="hud-grid"></div>
 
-  <!-- ===================================================================== -->
-  <!-- 1. OPTIONAL APP LOCK SCREEN OVERLAY                                   -->
-  <!-- ===================================================================== -->
-  <div id="lock-screen" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center text-white shadow-2xl">
-      <div class="w-14 h-14 mx-auto bg-amber-500/15 border border-amber-500/30 rounded-2xl flex items-center justify-center mb-3">
-        <i data-lucide="lock" class="w-7 h-7 text-amber-400"></i>
-      </div>
-      <h2 class="text-lg font-extrabold">ठेकेदार प्रो लॉक है</h2>
-      <p class="text-xs text-slate-400 mt-1">खोलने के लिए 4-अंक का पिन दर्ज करें</p>
-
-      <div id="pin-dots" class="flex justify-center gap-3 my-5">
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600"></div>
-        <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-600"></div>
-      </div>
-      <p id="lock-error" class="text-xs text-rose-400 min-h-[16px] mb-2 font-medium"></p>
-
-      <div class="grid grid-cols-3 gap-2.5 max-w-[220px] mx-auto">
-        <button onclick="enterPinDigit('1')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">1</button>
-        <button onclick="enterPinDigit('2')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">2</button>
-        <button onclick="enterPinDigit('3')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">3</button>
-        <button onclick="enterPinDigit('4')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">4</button>
-        <button onclick="enterPinDigit('5')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">5</button>
-        <button onclick="enterPinDigit('6')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">6</button>
-        <button onclick="enterPinDigit('7')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">7</button>
-        <button onclick="enterPinDigit('8')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">8</button>
-        <button onclick="enterPinDigit('9')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">9</button>
-        <button onclick="clearPinAll()" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-400">साफ़</button>
-        <button onclick="enterPinDigit('0')" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-lg transition">0</button>
-        <button onclick="clearPinDigit()" class="h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
-          <i data-lucide="delete" class="w-5 h-5"></i>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- 2. MAIN APPLICATION SHELL                                             -->
-  <!-- ===================================================================== -->
-  <div id="app-shell" class="min-h-screen flex flex-col max-w-4xl mx-auto bg-slate-50 shadow-xl relative">
-
-    <!-- TOP HEADER -->
-    <header class="sticky top-0 z-30 bg-slate-900 text-white px-3.5 sm:px-5 py-3 shadow-md">
-      <div class="flex items-center justify-between gap-2">
-        <div onclick="switchTab('dashboard')" class="cursor-pointer flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shrink-0 shadow shadow-amber-500/30">
-            <i data-lucide="hard-hat" class="w-5 h-5 text-slate-950"></i>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-extrabold leading-tight truncate">ठेकेदार प्रो <span class="text-amber-400 text-[11px] font-bold">लेबर एडिशन</span></h1>
-            <div id="status-badge" class="flex items-center gap-1.5 text-[10px] sm:text-xs font-medium text-emerald-300">
-              <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span id="status-text">ऑनलाइन • डेटा सुरक्षित</span>
-            </div>
+  <div class="app-shell">
+    <header class="hud-panel top-header">
+      <div class="brand-cluster">
+        <div class="brand-emblem">✦</div>
+        <div>
+          <div id="assistantTitle" class="assistant-title">MAYA</div>
+          <div id="statusBadge" class="status-badge" data-state="standby">
+            <span class="status-dot"></span>
+            <span id="statusText">STANDBY • OFFLINE READY</span>
           </div>
         </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openNotificationsModal()" class="relative p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="रिमाइंडर">
-            <i data-lucide="bell" class="w-4 h-4"></i>
-            <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
-          </button>
-
-          <button onclick="switchTab('settings')" id="header-settings-btn" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold flex items-center gap-1 transition" title="सेटिंग्स">
-            <i data-lucide="settings" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">सेटिंग्स</span>
-          </button>
-        </div>
+      </div>
+      <div class="header-actions">
+        <button id="overlayBtn" class="hud-btn" title="Floating Overlay">🫧 Overlay</button>
+        <button id="settingsBtn" class="hud-btn" title="Settings">⚙️ CFG</button>
       </div>
     </header>
 
-    <!-- MAIN CONTENT -->
-    <main id="main-content" class="flex-1 p-3 sm:p-5 pb-24 space-y-4 overflow-x-hidden">
-      <!-- Rendered dynamically -->
+    <section class="core-stage">
+      <div id="reactorOrb" class="reactor-wrap" data-state="standby">
+        <div class="reactor-halo"></div>
+        <div class="ring ring-crimson-pulse"></div>
+        <div class="ring ring-outer"></div>
+        <div class="ring ring-mid"></div>
+        <div class="ring ring-radar"></div>
+        <div class="reactor-core">
+          <img id="orbAvatarImg" class="orb-photo visible" src="maya_default_avatar.png" alt="Maya Cyber Avatar" />
+          <div id="coreSigil" class="core-sigil" style="display:none;"></div>
+          <div class="wave-bars">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+        </div>
+      </div>
+      <div id="coreLabel" class="core-state-label">TAP ORB OR SAY "हे माया"</div>
+    </section>
+
+    <main class="hud-panel comms-panel">
+      <div class="comms-header">
+        <div class="comms-title">NEURAL COMMS LOG // OFFLINE-FIRST ROUTER</div>
+        <button id="clearLogBtn" class="clear-btn">Clear</button>
+      </div>
+      <div id="commsLog" class="comms-log"></div>
     </main>
 
-    <!-- BOTTOM NAVIGATION BAR (5 TABS) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
-      <div class="max-w-4xl mx-auto grid grid-cols-5">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 transition">
-          <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] sm:text-xs font-bold leading-tight">डैशबोर्ड</span>
-        </button>
-        <button onclick="switchTab('sites')" data-tab="sites" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 transition">
-          <i data-lucide="building-2" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] sm:text-xs font-bold leading-tight">साइटें</span>
-        </button>
-        <button onclick="switchTab('workers')" data-tab="workers" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 transition">
-          <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] sm:text-xs font-bold leading-tight">मजदूर</span>
-        </button>
-        <button onclick="switchTab('attendance')" data-tab="attendance" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 transition">
-          <i data-lucide="calendar-check-2" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] sm:text-xs font-bold leading-tight">हाजिरी</span>
-        </button>
-        <button onclick="switchTab('ai')" data-tab="ai" class="nav-btn flex flex-col items-center justify-center py-2.5 px-1 transition">
-          <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
-          <span class="text-[10px] sm:text-xs font-bold leading-tight">AI हिसाब</span>
-        </button>
-      </div>
-    </nav>
-  </div>
+    <div class="chips-bar">
+      <button class="chip-btn" data-cmd="पापा जी को कॉल लगाओ">📞 पापा जी को कॉल लगाओ</button>
+      <button class="chip-btn" data-cmd="WhatsApp खोलो">💬 WhatsApp खोलो</button>
+      <button class="chip-btn" data-cmd="YouTube खोलो">▶️ YouTube खोलो</button>
+      <button class="chip-btn" data-cmd="टॉर्च जलाओ">🔦 टॉर्च जलाओ</button>
+      <button class="chip-btn" data-cmd="टाइम क्या हुआ है?">🕒 टाइम बताओ</button>
+    </div>
 
-  <!-- ===================================================================== -->
-  <!-- 3. REUSABLE MODAL OVERLAY                                             -->
-  <!-- ===================================================================== -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="w-full sm:max-w-lg max-h-[90vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-fade-in">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
-        <h3 id="modal-title" class="text-sm sm:text-base font-extrabold text-slate-900">शीर्षक</h3>
-        <button onclick="closeModal()" class="p-1.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-700 transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    <div class="hud-panel command-bar">
+      <button id="micBtn" class="mic-btn" aria-label="Voice Listen">🎤</button>
+      <input id="cmdInput" class="command-input" type="text" placeholder="कमांड बोलें या टाइप करें..." />
+      <button id="sendBtn" class="send-btn">भेजें</button>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 4. CUSTOM CONFIRMATION DIALOG (NO NATIVE alert/confirm)               -->
-  <!-- ===================================================================== -->
-  <div id="confirm-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-5 space-y-4 animate-fade-in">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h4 id="confirm-title" class="font-extrabold text-slate-900 text-sm sm:text-base">पुष्टि करें</h4>
-          <p id="confirm-message" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
-        </div>
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="settings-modal">
+      <div class="modal-head">
+        <div class="modal-title">⚙️ CFG // MAYA DYNAMIC SETTINGS</div>
+        <button id="closeSettingsBtn" class="modal-close">✕</button>
       </div>
-      <div class="flex justify-end gap-2 pt-1">
-        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">रद्द करें</button>
-        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">हाँ, जारी रखें</button>
+      <div class="modal-body">
+        <div class="section-box">
+          <div class="section-title">1. Dynamic Name & Wake Word</div>
+          <input id="setAssistantName" class="hud-input" placeholder="Assistant Name (e.g. माया / Jarvis)" />
+          <input id="setWakeWord" class="hud-input" placeholder="Wake Word (e.g. हे माया / Hey Jarvis)" />
+          <input id="setBossName" class="hud-input" placeholder="User Address (e.g. अक्षय बॉस)" />
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">2. Orb Avatar / सर्कल फोटो सेटिंग</div>
+          <div class="row-2">
+            <img id="settingsPhotoPreview" class="photo-preview" src="maya_default_avatar.png" alt="Orb Preview" />
+            <div id="avatarModeStatus" style="font-size:12px;color:#8ba3c7;flex:1;">डिफ़ॉल्ट क्रिमसन माया अवतार सक्रिय</div>
+          </div>
+          <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
+          <button id="uploadCustomPhotoBtn" class="hud-btn" style="width:100%;justify-content:center;">🖼️ नई फोटो चुनें (Upload Custom Photo)</button>
+          <button id="resetDefaultMayaBtn" class="hud-btn" style="width:100%;justify-content:center;border-color:rgba(255,30,60,0.6);background:rgba(255,30,60,0.16);">🔄 डिफ़ॉल्ट माया अवतार वापस लाएं (Reset to Default Maya Image)</button>
+          <button id="darkCyberModeBtn" class="hud-btn" style="width:100%;justify-content:center;border-color:rgba(0,243,255,0.45);background:rgba(5,8,17,0.85);">🌑 डार्क साइबर मोड (Hide Photo / Dark Core Only)</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">3. Custom Speed-Dial Contacts (Offline Direct Call)</div>
+          <div id="contactsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="row-2">
+            <input id="newContactName" class="hud-input" placeholder="Name (पापा जी)" />
+            <input id="newContactPhone" class="hud-input" placeholder="Phone (+91...)" />
+          </div>
+          <button id="addContactBtn" class="hud-btn" style="width:100%;">+ Add Speed-Dial Contact</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">4. Custom App Shortcuts (Offline Launcher)</div>
+          <div id="appsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="row-2">
+            <input id="newAppName" class="hud-input" placeholder="Trigger (WhatsApp)" />
+            <input id="newAppPkg" class="hud-input" placeholder="Package (com.whatsapp)" />
+          </div>
+          <button id="addAppBtn" class="hud-btn" style="width:100%;">+ Add App Shortcut</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">5. Optional Gemini API Key (Online Q&A Only)</div>
+          <div class="row-2">
+            <input id="setGeminiKey" class="hud-input" type="password" placeholder="Optional API Key (Offline works without it)" />
+            <button id="toggleKeyEye" class="hud-btn">👁</button>
+          </div>
+        </div>
+
+        <button id="saveSettingsBtn" class="primary-btn">💾 Save & Sync Settings</button>
+        <button id="downloadZipBtn" class="zip-btn">📦 Download Full Android Project (.ZIP)</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 5. TOAST CONTAINER & PRINT CONTAINER                                  -->
-  <!-- ===================================================================== -->
-  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
-  <div id="print-report-container"></div>
-
-  <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT                                                -->
-  <!-- ===================================================================== -->
   <script>
-    /* =======================================================================
-       1. CONSTANTS, STATE VARIABLES & UTILITIES
-    ======================================================================= */
-    const STORAGE_KEY = 'thekedar_pro_labour_v2';
-    const IDB_NAME = 'thekedar_pro_media_db';
-    const IDB_STORE = 'site_media';
+    const STORAGE_KEY = 'maya_ai_settings_v1';
+    const DEFAULT_AVATAR_SRC = 'maya_default_avatar.png';
+    const DEFAULT_SETTINGS = {
+      assistantName: 'माया',
+      wakeWord: 'हे माया',
+      userHonorific: 'अक्षय बॉस',
+      avatarMode: 'default',
+      avatarDataUrl: '',
+      geminiApiKey: '',
+      voicePitch: 1.12,
+      voiceRate: 0.96,
+      contacts: [
+        { id: 'c1', name: 'पापा जी', aliases: 'papa,dad,father', phoneNumber: '+919876543210' },
+        { id: 'c2', name: 'मम्मी जी', aliases: 'mummy,mom,maa', phoneNumber: '+919876543211' }
+      ],
+      appShortcuts: [
+        { id: 'a1', triggerName: 'WhatsApp', packageName: 'com.whatsapp' },
+        { id: 'a2', triggerName: 'Instagram', packageName: 'com.instagram.android' },
+        { id: 'a3', triggerName: 'YouTube', packageName: 'com.google.android.youtube' }
+      ]
+    };
 
-    const WORKER_CATEGORIES = [
-      'जुड़ाई मिस्त्री',
-      'सेंटरिंग/प्लाई मिस्त्री',
-      'सरिया (छड़) मिस्त्री',
-      'प्लास्टर मिस्त्री',
-      'लेबर / हेल्पर',
-      'पेंटर',
-      'अन्य'
-    ];
+    let state = loadSettings();
+    let recognition = null;
+    let isListening = false;
 
-    let state = null;
-    let currentTab = 'dashboard'; // dashboard | sites | workers | attendance | ai | settings
-    let selectedSiteId = null;
-    let siteSubTab = 'overview'; // overview | media | payments | workers
-    let workerFilterCat = 'सभी';
-    let selectedAttendanceDate = getTodayISO();
-    let attendanceSiteFilter = 'सभी';
-    let pinBuffer = '';
-    let aiChatMessages = [];
-    let activeObjectUrls = []; // track created blob URLs to revoke cleanly
-
-    function getTodayISO() {
-      const d = new Date();
-      const offset = d.getTimezoneOffset();
-      return new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
-    }
-
-    function getPastDateISO(daysAgo) {
-      const d = new Date();
-      d.setDate(d.getDate() - daysAgo);
-      const offset = d.getTimezoneOffset();
-      return new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
-    }
-
-    function formatINR(val) {
-      const n = Number(val) || 0;
-      return (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
-    }
-
-    function formatDateHi(iso) {
-      if (!iso) return '—';
+    function loadSettings() {
       try {
-        const d = new Date(iso + 'T00:00:00');
-        return d.toLocaleDateString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      } catch {
-        return iso;
+        if (window.AndroidBridge && typeof window.AndroidBridge.getSavedSettings === 'function') {
+          const nativeJson = window.AndroidBridge.getSavedSettings();
+          if (nativeJson) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(nativeJson));
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(saved));
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    }
+
+    function persistSettings(extraFlags = {}) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (window.AndroidBridge && typeof window.AndroidBridge.syncSettings === 'function') {
+        try {
+          window.AndroidBridge.syncSettings(JSON.stringify(Object.assign({}, state, extraFlags)));
+        } catch (e) {}
       }
+      applySettingsToUI();
     }
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
+    function applySettingsToUI() {
+      const displayTitle = state.assistantName === 'माया' ? 'MAYA' : state.assistantName.toUpperCase();
+      document.getElementById('assistantTitle').textContent = displayTitle;
+      document.title = displayTitle + ' // Personal AI Command Center';
+      document.getElementById('coreLabel').textContent = `TAP ORB OR SAY "${state.wakeWord}"`;
 
-    function generateId(prefix = 'id') {
-      return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-    }
+      const img = document.getElementById('orbAvatarImg');
+      const sigil = document.getElementById('coreSigil');
+      const preview = document.getElementById('settingsPhotoPreview');
+      const modeStatus = document.getElementById('avatarModeStatus');
+      const mode = state.avatarMode || 'default';
 
-    function cleanPhoneForWA(phone) {
-      const digits = String(phone || '').replace(/\D/g, '');
-      if (digits.length === 10) return '91' + digits;
-      return digits;
-    }
-
-    /* =======================================================================
-       2. INDEXEDDB HELPER FOR SITE WORK VIDEOS & PHOTOS (OFFLINE PERSISTENCE)
-    ======================================================================= */
-    function openMediaDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) {
-          reject(new Error('IndexedDB उपलब्ध नहीं है'));
-          return;
-        }
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) {
-            const store = db.createObjectStore(IDB_STORE, { keyPath: 'id' });
-            store.createIndex('siteId', 'siteId', { unique: false });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveMediaToIDB(record) {
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(record);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function getSiteMediaFromIDB(siteId) {
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readonly');
-        const index = tx.objectStore(IDB_STORE).index('siteId');
-        const req = index.getAll(siteId);
-        req.onsuccess = () => {
-          const items = req.result || [];
-          items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          resolve(items);
-        };
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function deleteMediaFromIDB(mediaId) {
-      const db = await openMediaDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).delete(mediaId);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function revokeActiveUrls() {
-      activeObjectUrls.forEach(u => {
-        try { URL.revokeObjectURL(u); } catch {}
-      });
-      activeObjectUrls = [];
-    }
-
-    /* =======================================================================
-       3. REALISTIC HINDI DEMO DATA (LABOUR CONTRACTOR EDITION)
-    ======================================================================= */
-    function createDemoState() {
-      const today = getTodayISO();
-      const d1 = getPastDateISO(1);
-      const d2 = getPastDateISO(2);
-      const d3 = getPastDateISO(3);
-      const d4 = getPastDateISO(4);
-      const d5 = getPastDateISO(5);
-      const d6 = getPastDateISO(6);
-
-      // Attendance logs for 7 days so pending wages are calculated accurately
-      const dates = [d6, d5, d4, d3, d2, d1, today];
-      const attendance = {};
-      dates.forEach((dt, idx) => {
-        attendance[dt] = {
-          w1: { status: idx === 2 ? 'H' : 'P', overtime: idx === 5 ? 150 : 0 },
-          w2: { status: idx === 4 ? 'A' : 'P', overtime: idx === 6 ? 200 : 0 },
-          w3: { status: 'P', overtime: 0 },
-          w4: { status: idx === 1 ? 'H' : 'P', overtime: 100 }
-        };
-      });
-
-      return {
-        contractorName: 'संतोष ठेकेदार',
-        settings: {
-          pin: '',
-          db: {
-            provider: 'local', // local | firebase | supabase | custom
-            endpoint: '',
-            apiKey: '',
-            lastSync: new Date().toISOString(),
-            statusText: 'सिर्फ ऑफ़लाइन लोकल स्टोरेज सक्रिय'
-          },
-          ai: {
-            mode: 'local', // local | gemini
-            geminiApiKey: '',
-            model: 'gemini-2.5-flash',
-            requireConsent: true
-          }
-        },
-        sites: [
-          {
-            id: 's1',
-            name: 'राजपूत - रमेश जी का मकान',
-            ownerName: 'रमेश सिंह जी',
-            ownerPhone: '9839112233',
-            address: 'राजपूत टोला, मुख्य रोड के पास',
-            lat: 26.8512,
-            lng: 80.9498,
-            workDetails: 'पूरा मकान लेबर रेट (नींव, जुड़ाई, प्लाई-सेंटरिंग, छड़ बांधना, छत ढलाई और प्लास्टर)। सारा मटेरियल मालिक का।',
-            contractAmount: 320000,
-            rateInfo: '₹240 / वर्ग फुट (लेबर रेट)',
-            startDate: getPastDateISO(40),
-            status: 'चालू',
-            progress: 65,
-            plyDetails: '45 शटरिंग प्लाई बोर्ड, 70 यूकेलिप्टस बल्ली, 12 चैनल, 1 मिक्सर वाइब्रेटर साइट पर रखे हैं।'
-          },
-          {
-            id: 's2',
-            name: 'कल्याणपुर - वर्मा जी का घर',
-            ownerName: 'सुनील वर्मा जी',
-            ownerPhone: '9839445566',
-            address: 'कल्याणपुर सेक्टर-4, मंदिर के सामने',
-            lat: 26.8984,
-            lng: 80.9621,
-            workDetails: 'पहली मंजिल की जुड़ाई, छत का सरिया जाल बांधना, प्लाई ठोकना और ढलाई काम।',
-            contractAmount: 185000,
-            rateInfo: 'फिक्स ठेका ₹1,85,000',
-            startDate: getPastDateISO(18),
-            status: 'चालू',
-            progress: 40,
-            plyDetails: '28 प्लाई बोर्ड, 40 बल्ली, 2 फर्मा और 1 लेवल पाइप साइट पर मौजूद।'
-          }
-        ],
-        ownerPayments: [
-          { id: 'op1', siteId: 's1', amount: 110000, date: getPastDateISO(28), mode: 'नकद', note: 'नींव व पिलर जुड़ाई किस्त' },
-          { id: 'op2', siteId: 's1', amount: 85000, date: getPastDateISO(9), mode: 'UPI / बैंक', note: 'छत सेंटरिंग व ढलाई किस्त' },
-          { id: 'op3', siteId: 's2', amount: 65000, date: getPastDateISO(10), mode: 'नकद', note: 'जुड़ाई शुरू होने पर पहली किस्त' }
-        ],
-        siteExpenses: [
-          { id: 'se1', siteId: 's1', amount: 1200, date: d4, desc: 'प्लाई और बल्ली ढुलाई टेंपो भाड़ा' },
-          { id: 'se2', siteId: 's1', amount: 450, date: d1, desc: 'मिस्त्री-लेबर चाय-नाश्ता व कील-तार' },
-          { id: 'se3', siteId: 's2', amount: 900, date: d3, desc: 'शटरिंग बल्ली साइट पर पहुँचाने का भाड़ा' }
-        ],
-        workers: [
-          {
-            id: 'w1',
-            name: 'रामकिशन मिस्त्री',
-            category: 'जुड़ाई मिस्त्री',
-            workDesc: 'ईंट जुड़ाई, साहुल-सूत और प्लास्टर का मुख्य काम',
-            phone: '9800112201',
-            village: 'चिनहट, लखनऊ',
-            siteId: 's1',
-            lat: 26.8512,
-            lng: 80.9498,
-            dailyWage: 850
-          },
-          {
-            id: 'w2',
-            name: 'अशोक कुमार',
-            category: 'सेंटरिंग/प्लाई मिस्त्री',
-            workDesc: 'छत के लिए प्लाई ठोकना, बल्ली लगाना और शटरिंग खोलना',
-            phone: '9800112202',
-            village: 'मड़ियांव गाँव',
-            siteId: 's1',
-            lat: 26.8515,
-            lng: 80.9501,
-            dailyWage: 900
-          },
-          {
-            id: 'w3',
-            name: 'पप्पू सरिया मिस्त्री',
-            category: 'सरिया (छड़) मिस्त्री',
-            workDesc: 'बीम, कॉलम और छत का छड़ (सरिया) काटना व बांधना',
-            phone: '9800112203',
-            village: 'कल्याणपुर पूर्वी',
-            siteId: 's2',
-            lat: 26.8984,
-            lng: 80.9621,
-            dailyWage: 850
-          },
-          {
-            id: 'w4',
-            name: 'बबलू यादव',
-            category: 'लेबर / हेल्पर',
-            workDesc: 'मसाला बनाना, ईंट-गारा पकड़ाना और ढलाई में मदद',
-            phone: '9800112204',
-            village: 'राजपूत टोला',
-            siteId: 's1',
-            lat: 26.8510,
-            lng: 80.9495,
-            dailyWage: 500
-          }
-        ],
-        attendance,
-        workerPayments: [
-          { id: 'wp1', workerId: 'w1', amount: 2500, date: d3, mode: 'नकद', note: 'साप्ताहिक खर्ची' },
-          { id: 'wp2', workerId: 'w2', amount: 2000, date: d2, mode: 'UPI', note: 'एडवांस पैसा' },
-          { id: 'wp3', workerId: 'w3', amount: 1500, date: d4, mode: 'नकद', note: 'खर्ची भुगतान' },
-          { id: 'wp4', workerId: 'w4', amount: 1200, date: d2, mode: 'नकद', note: 'हफ्ते का खर्चा' }
-        ],
-        activities: [
-          { id: 'a1', date: today, text: 'आज की हाजिरी दर्ज की गई (4 मजदूर)', type: 'info' },
-          { id: 'a2', date: d1, text: 'राजपूत साइट पर चाय-नाश्ता व कील खर्च ₹450 दर्ज', type: 'expense' },
-          { id: 'a3', date: d2, text: 'अशोक कुमार (प्लाई मिस्त्री) को ₹2,000 एडवांस दिया गया', type: 'payment' },
-          { id: 'a4', date: getPastDateISO(9), text: 'रमेश सिंह जी (राजपूत) से ₹85,000 किस्त प्राप्त हुई', type: 'income' }
-        ]
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.sites && parsed.workers && parsed.settings) return parsed;
-        }
-      } catch (e) {
-        console.warn('LocalStorage fallback:', e);
-      }
-      const demo = createDemoState();
-      saveState(demo);
-      return demo;
-    }
-
-    function saveState(nextState = state) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-        updateStatusBadge();
-      } catch (e) {
-        showToast('डेटा सेव करने में त्रुटि आई।', 'error');
-      }
-    }
-
-    function logActivity(text, type = 'info') {
-      state.activities.unshift({ id: generateId('act'), date: getTodayISO(), text, type });
-      if (state.activities.length > 25) state.activities.pop();
-    }
-
-    /* =======================================================================
-       4. REAL-TIME FINANCIAL CALCULATIONS (100% ACCURATE & TRACEABLE)
-    ======================================================================= */
-    function getSiteReceived(siteId) {
-      return state.ownerPayments
-        .filter(p => p.siteId === siteId)
-        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
-    }
-
-    function getSiteSmallExpenses(siteId) {
-      return state.siteExpenses
-        .filter(e => e.siteId === siteId)
-        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    }
-
-    function getWorkerFinance(workerId) {
-      const w = state.workers.find(x => x.id === workerId);
-      if (!w) return { present: 0, half: 0, absent: 0, overtime: 0, totalEarned: 0, totalPaid: 0, pending: 0 };
-
-      let present = 0, half = 0, absent = 0, overtime = 0;
-      Object.values(state.attendance || {}).forEach(dayObj => {
-        const rec = dayObj[workerId];
-        if (!rec) return;
-        if (rec.status === 'P') present++;
-        else if (rec.status === 'H') half++;
-        else if (rec.status === 'A') absent++;
-        overtime += Number(rec.overtime) || 0;
-      });
-
-      const totalEarned = (present * w.dailyWage) + (half * w.dailyWage * 0.5) + overtime;
-      const totalPaid = state.workerPayments
-        .filter(p => p.workerId === workerId)
-        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
-      const pending = Math.max(0, totalEarned - totalPaid);
-
-      return { present, half, absent, overtime, totalEarned, totalPaid, pending };
-    }
-
-    function getGlobalSummary() {
-      const activeSites = state.sites.filter(s => s.status === 'चालू').length;
-      const totalContract = state.sites.reduce((sum, s) => sum + (Number(s.contractAmount) || 0), 0);
-      const totalReceived = state.ownerPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      const pendingFromOwners = Math.max(0, totalContract - totalReceived);
-
-      const totalWorkerEarned = state.workers.reduce((sum, w) => sum + getWorkerFinance(w.id).totalEarned, 0);
-      const totalWorkerPaid = state.workerPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      const pendingToWorkers = state.workers.reduce((sum, w) => sum + getWorkerFinance(w.id).pending, 0);
-      const totalSmallExpenses = state.siteExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-
-      // Today's attendance
-      const todayMap = state.attendance[getTodayISO()] || {};
-      let todayPresent = 0, todayHalf = 0;
-      state.workers.forEach(w => {
-        const r = todayMap[w.id];
-        if (r?.status === 'P') todayPresent++;
-        else if (r?.status === 'H') todayHalf++;
-      });
-
-      // Contractor Net Profit (Estimated Savings): Received - (Worker Earned + Small Expenses)
-      const netProfit = totalReceived - (totalWorkerEarned + totalSmallExpenses);
-
-      return {
-        activeSites,
-        totalSites: state.sites.length,
-        totalContract,
-        totalReceived,
-        pendingFromOwners,
-        totalWorkerEarned,
-        totalWorkerPaid,
-        pendingToWorkers,
-        totalSmallExpenses,
-        todayPresent,
-        todayHalf,
-        netProfit
-      };
-    }
-
-    function getReminders() {
-      const list = [];
-      state.sites.forEach(s => {
-        const rem = s.contractAmount - getSiteReceived(s.id);
-        if (rem > 0 && s.status === 'चालू') {
-          list.push({
-            severity: 'amber',
-            title: `मालिक से किस्त बाकी: ${s.ownerName}`,
-            desc: `${s.name} पर ${formatINR(rem)} लेना बाकी है।`,
-            action: `openSiteDetail('${s.id}')`
-          });
-        }
-      });
-      state.workers.forEach(w => {
-        const f = getWorkerFinance(w.id);
-        if (f.pending > 0) {
-          list.push({
-            severity: 'rose',
-            title: `मजदूरी बाकी: ${w.name} (${w.category})`,
-            desc: `${formatINR(f.pending)} देना बाकी है।`,
-            action: `openWorkerPaymentModal('${w.id}')`
-          });
-        }
-      });
-      return list;
-    }
-
-    /* =======================================================================
-       5. UI HELPERS: TOAST, MODAL, CONFIRM, SHARE & PRINT
-    ======================================================================= */
-    function showToast(msg, type = 'success') {
-      const wrap = document.getElementById('toast-container');
-      const div = document.createElement('div');
-      const styleMap = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        warning: 'bg-amber-500 text-slate-950',
-        info: 'bg-slate-900 text-white'
-      };
-      div.className = `${styleMap[type] || styleMap.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-bold pointer-events-auto animate-fade-in`;
-      div.textContent = msg;
-      wrap.appendChild(div);
-      setTimeout(() => {
-        div.style.opacity = '0';
-        div.style.transition = 'opacity 0.25s';
-        setTimeout(() => div.remove(), 260);
-      }, 2800);
-    }
-
-    function openModal(title, html) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = html;
-      document.getElementById('modal-backdrop').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeModal() {
-      document.getElementById('modal-backdrop').classList.add('hidden');
-    }
-
-    function showConfirm(title, message, onConfirm) {
-      const box = document.getElementById('confirm-backdrop');
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-message').textContent = message;
-      box.classList.remove('hidden');
-
-      const ok = document.getElementById('confirm-ok-btn');
-      const cancel = document.getElementById('confirm-cancel-btn');
-      const close = () => { box.classList.add('hidden'); ok.onclick = null; cancel.onclick = null; };
-      cancel.onclick = close;
-      ok.onclick = () => { close(); if (onConfirm) onConfirm(); };
-      lucide.createIcons();
-    }
-
-    function printHindiPDF(title, bodyHtml) {
-      const container = document.getElementById('print-report-container');
-      container.innerHTML = `
-        <div style="font-family: 'Noto Sans Devanagari', sans-serif; max-width: 800px; margin: 0 auto;">
-          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
-            <div>
-              <h1 style="font-size: 20px; font-weight: 800; margin: 0;">ठेकेदार प्रो – लेबर ठेकेदार एडिशन</h1>
-              <p style="font-size: 12px; color: #475569; margin: 2px 0 0;">${escapeHtml(state.contractorName)}</p>
-            </div>
-            <div style="text-align: right; font-size: 12px;">
-              <strong>${escapeHtml(title)}</strong><br/>दिनांक: ${formatDateHi(getTodayISO())}
-            </div>
-          </div>
-          ${bodyHtml}
-          <p style="margin-top: 24px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 11px; color: #64748b; text-align: center;">
-            ठेकेदार प्रो (ऑफ़लाइन लेबर ठेकेदार प्रबंधन ऐप) द्वारा तैयार रिपोर्ट
-          </p>
-        </div>
-      `;
-      setTimeout(() => window.print(), 150);
-    }
-
-    function updateStatusBadge() {
-      const dot = document.getElementById('status-dot');
-      const txt = document.getElementById('status-text');
-      const badge = document.getElementById('status-badge');
-      if (!dot || !txt) return;
-      if (navigator.onLine) {
-        badge.className = 'flex items-center gap-1.5 text-[10px] sm:text-xs font-medium text-emerald-300';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
-        txt.textContent = state?.settings?.db?.provider !== 'local' ? 'ऑनलाइन • क्लाउड API तैयार' : 'ऑनलाइन • डेटा सुरक्षित';
+      if (mode === 'dark') {
+        img.removeAttribute('src');
+        img.classList.remove('visible');
+        sigil.style.display = 'block';
+        preview.style.opacity = '0.25';
+        preview.removeAttribute('src');
+        if (modeStatus) modeStatus.textContent = '🌑 डार्क साइबर एनर्जी कोर सक्रिय';
+      } else if (mode === 'custom' && state.avatarDataUrl) {
+        img.src = state.avatarDataUrl;
+        img.classList.add('visible');
+        sigil.style.display = 'none';
+        preview.style.opacity = '1';
+        preview.src = state.avatarDataUrl;
+        if (modeStatus) modeStatus.textContent = '🖼️ कस्टम फोटो सक्रिय';
       } else {
-        badge.className = 'flex items-center gap-1.5 text-[10px] sm:text-xs font-medium text-amber-300';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
-        txt.textContent = 'ऑफ़लाइन मोड • लोकल सेव';
+        img.src = DEFAULT_AVATAR_SRC;
+        img.classList.add('visible');
+        sigil.style.display = 'none';
+        preview.style.opacity = '1';
+        preview.src = DEFAULT_AVATAR_SRC;
+        if (modeStatus) modeStatus.textContent = '🔄 डिफ़ॉल्ट क्रिमसन माया अवतार सक्रिय';
       }
     }
 
-    /* =======================================================================
-       6. APP LOCK PIN FUNCTIONS
-    ======================================================================= */
-    function showLockScreen() {
-      pinBuffer = '';
-      updatePinDots();
-      document.getElementById('lock-error').textContent = '';
-      document.getElementById('lock-screen').classList.remove('hidden');
-      lucide.createIcons();
+    function setOrbState(mode, statusMsg) {
+      document.getElementById('reactorOrb').setAttribute('data-state', mode);
+      document.getElementById('statusBadge').setAttribute('data-state', mode);
+      document.getElementById('statusText').textContent = statusMsg;
     }
 
-    function enterPinDigit(d) {
-      if (pinBuffer.length >= 4) return;
-      pinBuffer += d;
-      updatePinDots();
-      if (pinBuffer.length === 4) {
-        if (pinBuffer === state.settings.pin) {
-          document.getElementById('lock-screen').classList.add('hidden');
-          pinBuffer = '';
-          showToast('ऐप अनलॉक हो गया!', 'success');
-        } else {
-          document.getElementById('lock-error').textContent = 'गलत पिन! फिर से कोशिश करें।';
-          setTimeout(() => { pinBuffer = ''; updatePinDots(); }, 450);
-        }
-      }
+    function appendMessage(role, text) {
+      const log = document.getElementById('commsLog');
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + role;
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const who = role === 'user' ? state.userHonorific : state.assistantName;
+      row.innerHTML = `<div class="msg-meta">${who} • ${now}</div><div class="msg-bubble"></div>`;
+      row.querySelector('.msg-bubble').textContent = text;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
     }
 
-    function clearPinDigit() { pinBuffer = pinBuffer.slice(0, -1); updatePinDots(); }
-    function clearPinAll() { pinBuffer = ''; updatePinDots(); }
-
-    function updatePinDots() {
-      document.querySelectorAll('#pin-dots > div').forEach((el, i) => {
-        el.className = i < pinBuffer.length
-          ? 'w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-amber-400 scale-110 transition'
-          : 'w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition';
-      });
-    }
-
-    /* =======================================================================
-       7. NAVIGATION & MAIN RENDERER
-    ======================================================================= */
-    function switchTab(tab) {
-      revokeActiveUrls();
-      currentTab = tab;
-      if (tab !== 'sites') selectedSiteId = null;
-      renderApp();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openNotificationsModal() {
-      const list = getReminders();
-      openModal(`भुगतान रिमाइंडर (${list.length})`, list.length === 0
-        ? '<p class="text-center text-xs text-slate-400 py-6">कोई बकाया रिमाइंडर नहीं है।</p>'
-        : `<div class="space-y-2.5">
-            ${list.map(r => `
-              <div onclick="closeModal(); ${r.action}" class="cursor-pointer p-3 rounded-2xl border ${r.severity === 'rose' ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'} flex items-center justify-between gap-2">
-                <div>
-                  <p class="text-xs font-extrabold text-slate-900">${escapeHtml(r.title)}</p>
-                  <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(r.desc)}</p>
-                </div>
-                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-              </div>
-            `).join('')}
-          </div>`
-      );
-    }
-
-    function renderApp() {
-      const reminders = getReminders();
-      const badge = document.getElementById('notif-badge');
-      if (reminders.length > 0) {
-        badge.textContent = reminders.length;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      // Highlight Settings button if active
-      const setBtn = document.getElementById('header-settings-btn');
-      if (setBtn) {
-        setBtn.className = currentTab === 'settings'
-          ? 'px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center gap-1 transition'
-          : 'px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-bold flex items-center gap-1 transition';
-      }
-
-      // Bottom Nav Active Styling
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === currentTab;
-        btn.className = `nav-btn flex flex-col items-center justify-center py-2.5 px-1 transition ${
-          active ? 'text-amber-600 bg-amber-50/70 border-t-2 border-amber-500' : 'text-slate-500 hover:text-amber-600 border-t-2 border-transparent'
-        }`;
-      });
-
-      const main = document.getElementById('main-content');
-      if (currentTab === 'dashboard') main.innerHTML = renderDashboardView();
-      else if (currentTab === 'sites') main.innerHTML = selectedSiteId ? renderSiteDetailView(selectedSiteId) : renderSitesListView();
-      else if (currentTab === 'workers') main.innerHTML = renderWorkersView();
-      else if (currentTab === 'attendance') main.innerHTML = renderAttendanceView();
-      else if (currentTab === 'ai') {
-        main.innerHTML = renderAIView();
-        setTimeout(() => {
-          const box = document.getElementById('ai-chat-box');
-          if (box) box.scrollTop = box.scrollHeight;
-        }, 40);
-      } else if (currentTab === 'settings') main.innerHTML = renderSettingsView();
-
-      lucide.createIcons();
-
-      // If viewing Site Media tab, hydrate videos & photos from IndexedDB
-      if (currentTab === 'sites' && selectedSiteId && siteSubTab === 'media') {
-        loadAndRenderSiteMedia(selectedSiteId);
-      }
-    }
-
-    /* =======================================================================
-       8. VIEW 1: DASHBOARD (डैशबोर्ड)
-    ======================================================================= */
-    function renderDashboardView() {
-      const s = getGlobalSummary();
-      const reminders = getReminders().slice(0, 4);
-
-      return `
-        <div class="space-y-4 animate-fade-in">
-          <!-- Hero Quick Actions Banner -->
-          <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-[11px] text-amber-400 font-bold">लेबर ठेका प्रबंधन • ${formatDateHi(getTodayISO())}</p>
-                <h2 class="text-lg font-extrabold mt-0.5">नमस्ते, ${escapeHtml(state.contractorName)}</h2>
-                <p class="text-[11px] text-slate-300 mt-0.5">सिर्फ लेबर ठेका, प्लाई-सेंटरिंग, जुड़ाई-ढलाई व मिस्त्री हिसाब</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button onclick="openSiteModal()" class="py-2.5 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow transition">
-                <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i> नई साइट जोड़ें
-              </button>
-              <button onclick="openWorkerModal()" class="py-2.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="user-plus" class="w-4 h-4 text-amber-400 shrink-0"></i> नया मजदूर जोड़ें
-              </button>
-              <button onclick="switchTab('attendance')" class="py-2.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="calendar-check-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> आज की हाजिरी
-              </button>
-              <button onclick="openOwnerPaymentModal()" class="py-2.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="indian-rupee" class="w-4 h-4 shrink-0"></i> मालिक से पैसा
-              </button>
-            </div>
-          </div>
-
-          <!-- KPI Cards Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div onclick="switchTab('sites')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs hover:border-amber-300 transition">
-              <p class="text-[11px] font-bold text-slate-500">चालू साइटें</p>
-              <p class="text-xl font-extrabold text-slate-900 mt-1">${s.activeSites} <span class="text-xs text-slate-400 font-semibold">/ ${s.totalSites}</span></p>
-            </div>
-
-            <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs">
-              <p class="text-[11px] font-bold text-slate-500">कुल ठेका रकम</p>
-              <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${formatINR(s.totalContract)}</p>
-            </div>
-
-            <div class="bg-white p-3.5 rounded-2xl border border-emerald-100 shadow-xs">
-              <p class="text-[11px] font-bold text-emerald-700">मालिक से मिला पैसा</p>
-              <p class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-1">${formatINR(s.totalReceived)}</p>
-            </div>
-
-            <div class="bg-white p-3.5 rounded-2xl border border-amber-100 shadow-xs">
-              <p class="text-[11px] font-bold text-amber-700">मालिक पर बकाया</p>
-              <p class="text-lg sm:text-xl font-extrabold text-amber-600 mt-1">${formatINR(s.pendingFromOwners)}</p>
-            </div>
-
-            <div onclick="switchTab('workers')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-rose-100 shadow-xs hover:border-rose-300 transition">
-              <p class="text-[11px] font-bold text-rose-700">मजदूरों को देना बाकी</p>
-              <p class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">${formatINR(s.pendingToWorkers)}</p>
-            </div>
-
-            <div onclick="switchTab('attendance')" class="cursor-pointer bg-white p-3.5 rounded-2xl border border-slate-100 shadow-xs hover:border-amber-300 transition">
-              <p class="text-[11px] font-bold text-slate-500">आज की हाजिरी</p>
-              <p class="text-xl font-extrabold text-emerald-700 mt-1">${s.todayPresent} <span class="text-xs font-semibold text-amber-600">+ ${s.todayHalf} आधा</span></p>
-            </div>
-
-            <div class="col-span-2 sm:col-span-3 bg-gradient-to-r from-emerald-600 to-teal-700 p-4 rounded-2xl text-white shadow-sm flex items-center justify-between gap-2">
-              <div>
-                <p class="text-xs font-bold text-emerald-100">ठेकेदार की अनुमानित बचत (Net Profit)</p>
-                <p class="text-2xl font-extrabold mt-0.5">${formatINR(s.netProfit)}</p>
-                <p class="text-[11px] text-emerald-100 mt-0.5">कुल प्राप्त (${formatINR(s.totalReceived)}) − मजदूर कमाई (${formatINR(s.totalWorkerEarned)}) − छोटे खर्च (${formatINR(s.totalSmallExpenses)})</p>
-              </div>
-              <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
-                <i data-lucide="trending-up" class="w-6 h-6"></i>
-              </div>
-            </div>
-          </div>
-
-          <!-- Reminders & Recent Activities -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <i data-lucide="bell-ring" class="w-4 h-4 text-rose-500"></i> बकाया रिमाइंडर
-                </h3>
-                <button onclick="openNotificationsModal()" class="text-xs font-bold text-amber-600">सभी देखें</button>
-              </div>
-              <div class="space-y-2">
-                ${reminders.map(r => `
-                  <div onclick="${r.action}" class="cursor-pointer p-3 rounded-xl border ${r.severity === 'rose' ? 'bg-rose-50/70 border-rose-100' : 'bg-amber-50/70 border-amber-100'} flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(r.title)}</p>
-                      <p class="text-[11px] text-slate-600 truncate">${escapeHtml(r.desc)}</p>
-                    </div>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                  </div>
-                `).join('') || '<p class="text-xs text-slate-400 text-center py-4">कोई बकाया रिमाइंडर नहीं।</p>'}
-              </div>
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs">
-              <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-1.5">
-                <i data-lucide="activity" class="w-4 h-4 text-emerald-600"></i> हाल की गतिविधियाँ
-              </h3>
-              <div class="space-y-2.5">
-                ${state.activities.slice(0, 5).map(a => `
-                  <div class="flex items-start gap-2.5 text-xs border-b border-slate-50 pb-2 last:border-0">
-                    <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${a.type === 'income' ? 'bg-emerald-500' : a.type === 'expense' ? 'bg-rose-500' : 'bg-amber-500'}"></span>
-                    <div>
-                      <p class="text-slate-800 font-medium">${escapeHtml(a.text)}</p>
-                      <p class="text-[10px] text-slate-400">${formatDateHi(a.date)}</p>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    /* =======================================================================
-       9. VIEW 2: SITES MANAGEMENT (साइटें व काम + GPS + VIDEO/PHOTO)
-    ======================================================================= */
-    function renderSitesListView() {
-      return `
-        <div class="space-y-4 animate-fade-in">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">मेरी साइटें व लेबर ठेका</h2>
-              <p class="text-xs text-slate-500">एग्जैक्ट लोकेशन, काम का वीडियो, प्लाई-बल्ली और मालिक का हिसाब</p>
-            </div>
-            <button onclick="openSiteModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow flex items-center gap-1.5 shrink-0">
-              <i data-lucide="plus" class="w-4 h-4"></i> नई साइट
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            ${state.sites.map(s => {
-              const rec = getSiteReceived(s.id);
-              const rem = Math.max(0, s.contractAmount - rec);
-              const wCount = state.workers.filter(w => w.siteId === s.id).length;
-              return `
-                <div onclick="openSiteDetail('${s.id}')" class="cursor-pointer bg-white rounded-2xl p-4 border border-slate-100 shadow-xs hover:border-amber-400 hover:shadow-md transition space-y-3">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <h3 class="font-extrabold text-slate-900 text-base truncate">${escapeHtml(s.name)}</h3>
-                      <p class="text-xs text-slate-500 mt-0.5">मालिक: <strong>${escapeHtml(s.ownerName)}</strong> • ${escapeHtml(s.ownerPhone)}</p>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${s.status === 'पूर्ण' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${escapeHtml(s.status)}</span>
-                  </div>
-
-                  <p class="text-[11px] text-slate-600 flex items-center gap-1 truncate">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i> ${escapeHtml(s.address)}
-                  </p>
-
-                  <div class="flex items-center justify-between text-[11px] bg-slate-50 rounded-xl px-3 py-2">
-                    <span class="text-slate-600 font-semibold">तैनात मजदूर: <strong class="text-slate-900">${wCount}</strong></span>
-                    <span class="text-amber-700 font-bold">प्रगति: ${s.progress}%</span>
-                  </div>
-
-                  <div class="grid grid-cols-3 gap-2 text-center pt-1 border-t border-slate-100">
-                    <div class="bg-slate-50 rounded-xl p-2">
-                      <span class="text-[10px] text-slate-500 block">ठेका रकम</span>
-                      <strong class="text-xs text-slate-900">${formatINR(s.contractAmount)}</strong>
-                    </div>
-                    <div class="bg-emerald-50 rounded-xl p-2">
-                      <span class="text-[10px] text-emerald-700 block">मिला पैसा</span>
-                      <strong class="text-xs text-emerald-700">${formatINR(rec)}</strong>
-                    </div>
-                    <div class="bg-amber-50 rounded-xl p-2">
-                      <span class="text-[10px] text-amber-700 block">बकाया</span>
-                      <strong class="text-xs text-amber-700">${formatINR(rem)}</strong>
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('') || '<div class="col-span-2 bg-white rounded-2xl p-8 text-center text-slate-400 text-xs">अभी कोई साइट नहीं जोड़ी गई है।</div>'}
-          </div>
-        </div>
-      `;
-    }
-
-    function openSiteDetail(siteId, tab = 'overview') {
-      revokeActiveUrls();
-      selectedSiteId = siteId;
-      siteSubTab = tab;
-      currentTab = 'sites';
-      renderApp();
-    }
-
-    function renderSiteDetailView(siteId) {
-      const s = state.sites.find(x => x.id === siteId);
-      if (!s) { selectedSiteId = null; return renderSitesListView(); }
-
-      const rec = getSiteReceived(s.id);
-      const rem = Math.max(0, s.contractAmount - rec);
-      const smallExp = getSiteSmallExpenses(s.id);
-      const payments = state.ownerPayments.filter(p => p.siteId === s.id);
-      const expenses = state.siteExpenses.filter(e => e.siteId === s.id);
-      const workers = state.workers.filter(w => w.siteId === s.id);
-
-      let body = '';
-      if (siteSubTab === 'overview') {
-        body = `
-          <div class="space-y-4">
-            <!-- Owner Contact & Quick Call/WhatsApp -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-100 space-y-3">
-              <div class="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <p class="text-[11px] text-slate-400 font-bold">मकान मालिक</p>
-                  <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(s.ownerName)}</h3>
-                  <p class="text-xs text-slate-600">${escapeHtml(s.ownerPhone)}</p>
-                </div>
-                <div class="flex gap-2">
-                  <a href="tel:${escapeHtml(s.ownerPhone)}" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="phone" class="w-3.5 h-3.5"></i> कॉल करें
-                  </a>
-                  <a href="https://wa.me/${cleanPhoneForWA(s.ownerPhone)}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
-                  </a>
-                </div>
-              </div>
-
-              <!-- Exact GPS Location Box -->
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="text-xs">
-                    <p class="font-extrabold text-slate-900 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i> एग्जैक्ट साइट लोकेशन</p>
-                    <p class="text-slate-600 mt-0.5">${escapeHtml(s.address)}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">GPS: ${s.lat && s.lng ? `${Number(s.lat).toFixed(5)}, ${Number(s.lng).toFixed(5)}` : 'अभी सेव नहीं'}</p>
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="captureSiteExactGPS('${s.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1">
-                    <i data-lucide="locate-fixed" class="w-3.5 h-3.5 text-amber-400"></i> एग्जैक्ट GPS लोकेशन लें
-                  </button>
-                  <button onclick="openManualGPSModal('site', '${s.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">
-                    मैनुअल GPS डालें
-                  </button>
-                  ${s.lat && s.lng ? `
-                    <a href="https://www.google.com/maps?q=${s.lat},${s.lng}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
-                      <i data-lucide="map" class="w-3.5 h-3.5"></i> Google Maps पर देखें
-                    </a>
-                  ` : ''}
-                </div>
-              </div>
-
-              <!-- Work Details & Shuttering Ply/Bally -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-100">
-                  <strong class="text-amber-900 block mb-1">काम का विवरण व रेट (${escapeHtml(s.rateInfo || 'लेबर रेट')}):</strong>
-                  <p class="text-slate-700 leading-relaxed">${escapeHtml(s.workDetails || '—')}</p>
-                </div>
-                <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
-                  <strong class="text-indigo-900 block mb-1">साइट पर रखी प्लाई / बल्ली / औज़ार:</strong>
-                  <p class="text-slate-700 leading-relaxed">${escapeHtml(s.plyDetails || 'अभी कोई विवरण नहीं')}</p>
-                </div>
-              </div>
-
-              <!-- Progress Slider -->
-              <div class="pt-2 border-t border-slate-100">
-                <div class="flex justify-between items-center text-xs font-extrabold mb-1">
-                  <span>काम की प्रगति</span>
-                  <span id="site-prog-val" class="text-amber-600">${s.progress}%</span>
-                </div>
-                <input type="range" min="0" max="100" value="${s.progress}" oninput="document.getElementById('site-prog-val').textContent=this.value+'%'" onchange="updateSiteProgress('${s.id}', this.value)" class="w-full accent-amber-500 cursor-pointer" />
-              </div>
-            </div>
-
-            <!-- Financial Summary -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div class="bg-white p-3 rounded-2xl border border-slate-100"><p class="text-[10px] font-bold text-slate-500">कुल ठेका रकम</p><p class="text-base font-extrabold mt-1">${formatINR(s.contractAmount)}</p></div>
-              <div class="bg-white p-3 rounded-2xl border border-emerald-100"><p class="text-[10px] font-bold text-emerald-700">मालिक से मिला</p><p class="text-base font-extrabold text-emerald-600 mt-1">${formatINR(rec)}</p></div>
-              <div class="bg-white p-3 rounded-2xl border border-amber-100"><p class="text-[10px] font-bold text-amber-700">मालिक पर बकाया</p><p class="text-base font-extrabold text-amber-600 mt-1">${formatINR(rem)}</p></div>
-              <div class="bg-white p-3 rounded-2xl border border-rose-100"><p class="text-[10px] font-bold text-rose-700">चाय/भाड़ा खर्च</p><p class="text-base font-extrabold text-rose-600 mt-1">${formatINR(smallExp)}</p></div>
-            </div>
-          </div>
-        `;
-      } else if (siteSubTab === 'media') {
-        body = `
-          <div class="space-y-4">
-            <div class="bg-white rounded-2xl p-4 border border-slate-100 space-y-3">
-              <div>
-                <h3 class="text-sm font-extrabold text-slate-900">काम का वीडियो और साइट फ़ोटो (ऑफ़लाइन सेव)</h3>
-                <p class="text-[11px] text-slate-500">जुड़ाई, छड़ बांधने, प्लाई या ढलाई का वीडियो रिकॉर्ड/अपलोड करें। यह आपके फ़ोन में IndexedDB में सुरक्षित रहेगा।</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
-                  <i data-lucide="video" class="w-4 h-4"></i> काम का वीडियो जोड़ें
-                  <input type="file" accept="video/*" class="hidden" onchange="handleSiteMediaUpload('${s.id}', 'video', event)" />
-                </label>
-                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow transition">
-                  <i data-lucide="camera" class="w-4 h-4 text-amber-400"></i> साइट फ़ोटो जोड़ें
-                  <input type="file" accept="image/*" class="hidden" onchange="handleSiteMediaUpload('${s.id}', 'image', event)" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Media Gallery populated asynchronously from IndexedDB -->
-            <div id="site-media-gallery" class="space-y-3">
-              <div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">वीडियो और फ़ोटो लोड हो रहे हैं...</div>
-            </div>
-          </div>
-        `;
-      } else if (siteSubTab === 'payments') {
-        body = `
-          <div class="space-y-4">
-            <div class="flex flex-wrap gap-2">
-              <button onclick="openOwnerPaymentModal('${s.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i> मालिक से किस्त दर्ज करें</button>
-              <button onclick="openSiteExpenseModal('${s.id}')" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center gap-1.5"><i data-lucide="minus-circle" class="w-4 h-4"></i> छोटा खर्च (चाय/भाड़ा)</button>
-              <button onclick="printSiteStatement('${s.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4 text-amber-400"></i> PDF स्टेटमेंट</button>
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 border border-slate-100 space-y-2">
-              <h4 class="text-xs font-extrabold text-emerald-700">मालिक से मिली किस्तें (${payments.length})</h4>
-              ${payments.map(p => `
-                <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100 flex items-center justify-between text-xs">
-                  <div>
-                    <p class="font-bold text-slate-900">${escapeHtml(p.note || 'किस्त भुगतान')}</p>
-                    <p class="text-[10px] text-slate-500">${formatDateHi(p.date)} • ${escapeHtml(p.mode)}</p>
-                  </div>
-                  <strong class="text-emerald-700">+${formatINR(p.amount)}</strong>
-                </div>
-              `).join('') || '<p class="text-xs text-slate-400">अभी कोई किस्त दर्ज नहीं है।</p>'}
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 border border-slate-100 space-y-2">
-              <h4 class="text-xs font-extrabold text-rose-700">साइट के छोटे खर्च (चाय-नाश्ता, प्लाई ढुलाई आदि)</h4>
-              ${expenses.map(e => `
-                <div class="p-2.5 rounded-xl bg-rose-50/50 border border-rose-100 flex items-center justify-between text-xs">
-                  <div>
-                    <p class="font-bold text-slate-900">${escapeHtml(e.desc)}</p>
-                    <p class="text-[10px] text-slate-500">${formatDateHi(e.date)}</p>
-                  </div>
-                  <strong class="text-rose-600">-${formatINR(e.amount)}</strong>
-                </div>
-              `).join('') || '<p class="text-xs text-slate-400">कोई छोटा खर्च दर्ज नहीं है।</p>'}
-            </div>
-          </div>
-        `;
-      } else if (siteSubTab === 'workers') {
-        body = `
-          <div class="bg-white rounded-2xl p-4 border border-slate-100 space-y-3">
-            <div class="flex items-center justify-between">
-              <h4 class="text-sm font-extrabold text-slate-900">इस साइट पर काम कर रहे मजदूर (${workers.length})</h4>
-              <button onclick="openWorkerModal(null, '${s.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">+ मजदूर जोड़ें</button>
-            </div>
-            <div class="space-y-2">
-              ${workers.map(w => {
-                const fin = getWorkerFinance(w.id);
-                return `
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
-                    <div>
-                      <p class="text-xs font-extrabold text-slate-900">${escapeHtml(w.name)} <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">${escapeHtml(w.category)}</span></p>
-                      <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(w.workDesc || '')}</p>
-                      <p class="text-[11px] text-slate-600 mt-0.5">दिहाड़ी: ${formatINR(w.dailyWage)} • बकाया: <strong class="text-rose-600">${formatINR(fin.pending)}</strong></p>
-                    </div>
-                    <a href="tel:${escapeHtml(w.phone)}" class="p-2 rounded-xl bg-blue-100 text-blue-700 shrink-0"><i data-lucide="phone" class="w-4 h-4"></i></a>
-                  </div>
-                `;
-              }).join('') || '<p class="text-xs text-slate-400 text-center py-4">इस साइट पर अभी कोई मजदूर नियुक्त नहीं है।</p>'}
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="space-y-4 animate-fade-in">
-          <div class="flex items-center justify-between gap-2">
-            <button onclick="selectedSiteId=null; renderApp();" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i> सभी साइटें
-            </button>
-            <div class="flex gap-1.5">
-              <button onclick="openSiteModal('${s.id}')" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1"><i data-lucide="edit-3" class="w-3.5 h-3.5 text-amber-400"></i> बदलें</button>
-              <button onclick="deleteSite('${s.id}')" class="p-2 rounded-xl bg-rose-100 text-rose-700"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-          </div>
-
-          <div class="bg-slate-900 text-white rounded-2xl p-4">
-            <h2 class="text-base sm:text-lg font-extrabold">${escapeHtml(s.name)}</h2>
-            <p class="text-xs text-amber-400 mt-0.5">${escapeHtml(s.ownerName)} • स्थिति: ${escapeHtml(s.status)} • प्रगति: ${s.progress}%</p>
-          </div>
-
-          <!-- Sub-Tabs -->
-          <div class="grid grid-cols-4 gap-1.5">
-            ${[
-              ['overview', 'विवरण व GPS'],
-              ['media', 'वीडियो व फ़ोटो'],
-              ['payments', 'किस्त व खर्च'],
-              ['workers', 'मजदूर']
-            ].map(([k, lbl]) => `
-              <button onclick="openSiteDetail('${s.id}', '${k}')" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold transition ${siteSubTab === k ? 'bg-amber-500 text-slate-950 shadow-sm' : 'bg-white border border-slate-200 text-slate-600'}">${lbl}</button>
-            `).join('')}
-          </div>
-
-          ${body}
-        </div>
-      `;
-    }
-
-    async function handleSiteMediaUpload(siteId, type, event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      try {
-        showToast(type === 'video' ? 'वीडियो सेव हो रहा है...' : 'फ़ोटो सेव हो रही है...', 'info');
-        const record = {
-          id: generateId('med'),
-          siteId,
-          type,
-          name: file.name || (type === 'video' ? 'काम का वीडियो' : 'साइट फ़ोटो'),
-          date: getTodayISO(),
-          createdAt: Date.now(),
-          blob: file
-        };
-        await saveMediaToIDB(record);
-        const site = state.sites.find(s => s.id === siteId);
-        logActivity(`${site?.name || 'साइट'} पर नया ${type === 'video' ? 'वीडियो' : 'फ़ोटो'} जोड़ा गया`);
-        saveState();
-        showToast(type === 'video' ? 'काम का वीडियो सफलतापूर्वक सेव हो गया!' : 'साइट फ़ोटो सेव हो गई!', 'success');
-        loadAndRenderSiteMedia(siteId);
-      } catch (err) {
-        showToast('मीडिया सेव करने में समस्या आई।', 'error');
-      }
-      event.target.value = '';
-    }
-
-    async function loadAndRenderSiteMedia(siteId) {
-      const box = document.getElementById('site-media-gallery');
-      if (!box) return;
-      revokeActiveUrls();
-      try {
-        const items = await getSiteMediaFromIDB(siteId);
-        if (!items.length) {
-          box.innerHTML = `<div class="bg-white rounded-2xl p-8 border-2 border-dashed border-slate-200 text-center text-xs text-slate-400 space-y-1">
-            <p class="font-bold text-slate-500">अभी इस साइट का कोई वीडियो या फ़ोटो नहीं है।</p>
-            <p>ऊपर दिए गए बटन से काम का वीडियो या फ़ोटो अपलोड करें।</p>
-          </div>`;
-          return;
-        }
-        box.innerHTML = items.map(item => {
-          const url = URL.createObjectURL(item.blob);
-          activeObjectUrls.push(url);
-          return `
-            <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-xs space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold text-slate-800 flex items-center gap-1.5">
-                  <i data-lucide="${item.type === 'video' ? 'video' : 'image'}" class="w-4 h-4 ${item.type === 'video' ? 'text-rose-500' : 'text-amber-500'}"></i>
-                  ${escapeHtml(item.name)}
-                </span>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] text-slate-400">${formatDateHi(item.date)}</span>
-                  <button onclick="confirmDeleteSiteMedia('${siteId}', '${item.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">हटाएं</button>
-                </div>
-              </div>
-              ${item.type === 'video'
-                ? `<video src="${url}" controls playsinline class="w-full rounded-xl bg-slate-950 max-h-72"></video>`
-                : `<img src="${url}" alt="साइट फ़ोटो" class="w-full rounded-xl object-cover max-h-72 border border-slate-100" />`
-              }
-            </div>
-          `;
-        }).join('');
-        lucide.createIcons();
-      } catch (err) {
-        box.innerHTML = `<div class="bg-rose-50 text-rose-700 p-4 rounded-xl text-xs">मीडिया लोड करने में त्रुटि आई।</div>`;
-      }
-    }
-
-    function confirmDeleteSiteMedia(siteId, mediaId) {
-      showConfirm('मीडिया हटाएं?', 'क्या आप इस वीडियो/फ़ोटो को स्थायी रूप से हटाना चाहते हैं?', async () => {
-        await deleteMediaFromIDB(mediaId);
-        showToast('वीडियो/फ़ोटो हटा दिया गया।', 'info');
-        loadAndRenderSiteMedia(siteId);
-      });
-    }
-
-    function captureSiteExactGPS(siteId) {
-      const s = state.sites.find(x => x.id === siteId);
-      if (!s) return;
-      if (!navigator.geolocation) {
-        showToast('GPS उपलब्ध नहीं, कृपया मैनुअल GPS डालें।', 'warning');
-        openManualGPSModal('site', siteId);
+    function speakHindi(text, onEndCallback) {
+      if (!('speechSynthesis' in window)) {
+        if (onEndCallback) onEndCallback();
         return;
       }
-      showToast('एग्जैक्ट GPS लोकेशन ली जा रही है...', 'info');
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          s.lat = Number(pos.coords.latitude.toFixed(6));
-          s.lng = Number(pos.coords.longitude.toFixed(6));
-          saveState();
-          renderApp();
-          showToast('साइट की एग्जैक्ट GPS लोकेशन सेव हो गई!', 'success');
-        },
-        () => {
-          showToast('ब्राउज़र से GPS अनुमति नहीं मिली। आप मैनुअल GPS डाल सकते हैं।', 'warning');
-          openManualGPSModal('site', siteId);
-        },
-        { enableHighAccuracy: true, timeout: 7000 }
-      );
-    }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', '));
+      utter.lang = 'hi-IN';
+      utter.pitch = state.voicePitch || 1.12;
+      utter.rate = state.voiceRate || 0.96;
+      const voices = window.speechSynthesis.getVoices();
+      const hiFemale = voices.find(v => v.lang.toLowerCase().startsWith('hi') && /female|google|lekha|swara/i.test(v.name))
+        || voices.find(v => v.lang.toLowerCase().startsWith('hi'));
+      if (hiFemale) utter.voice = hiFemale;
 
-    function openManualGPSModal(targetType, targetId) {
-      const obj = targetType === 'site'
-        ? state.sites.find(x => x.id === targetId)
-        : state.workers.find(x => x.id === targetId);
-      if (!obj) return;
-      openModal('एग्जैक्ट GPS लोकेशन और पता सेव करें', `
-        <form onsubmit="saveManualGPS(event, '${targetType}', '${targetId}')" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">${targetType === 'site' ? 'साइट का पता' : 'मजदूर का गाँव / वर्तमान पता'}</label>
-            <input id="mg-addr" value="${escapeHtml(targetType === 'site' ? obj.address : obj.village)}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Latitude (अक्षांश)</label>
-              <input id="mg-lat" type="number" step="any" value="${obj.lat || 26.8512}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Longitude (देशांतर)</label>
-              <input id="mg-lng" type="number" step="any" value="${obj.lng || 80.9498}" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 bg-amber-500 text-slate-950 font-extrabold rounded-xl">लोकेशन सेव करें</button>
-        </form>
-      `);
-    }
-
-    function saveManualGPS(e, targetType, targetId) {
-      e.preventDefault();
-      const obj = targetType === 'site'
-        ? state.sites.find(x => x.id === targetId)
-        : state.workers.find(x => x.id === targetId);
-      if (!obj) return;
-      const addr = document.getElementById('mg-addr').value.trim();
-      if (targetType === 'site') obj.address = addr;
-      else obj.village = addr;
-      obj.lat = Number(document.getElementById('mg-lat').value);
-      obj.lng = Number(document.getElementById('mg-lng').value);
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('GPS लोकेशन सेव हो गई!', 'success');
-    }
-
-    function updateSiteProgress(siteId, val) {
-      const s = state.sites.find(x => x.id === siteId);
-      if (!s) return;
-      s.progress = Number(val);
-      if (s.progress === 100) s.status = 'पूर्ण';
-      else if (s.status === 'पूर्ण') s.status = 'चालू';
-      saveState();
-      renderApp();
-    }
-
-    function openSiteModal(editId = null) {
-      const s = editId ? state.sites.find(x => x.id === editId) : null;
-      openModal(s ? 'साइट विवरण संपादित करें' : 'नई निर्माण साइट (लेबर ठेका) जोड़ें', `
-        <form onsubmit="saveSiteForm(event, '${editId || ''}')" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">साइट का नाम *</label>
-            <input id="sm-name" required value="${escapeHtml(s?.name || '')}" placeholder="जैसे: राजपूत - रमेश जी का मकान" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">मालिक का नाम *</label>
-              <input id="sm-owner" required value="${escapeHtml(s?.ownerName || '')}" placeholder="रमेश सिंह जी" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">मालिक का मोबाइल *</label>
-              <input id="sm-phone" required type="tel" value="${escapeHtml(s?.ownerPhone || '')}" placeholder="9839112233" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">साइट का पूरा पता *</label>
-            <input id="sm-addr" required value="${escapeHtml(s?.address || '')}" placeholder="गाँव / मोहल्ला / रोड" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">कुल ठेका रकम (₹) *</label>
-              <input id="sm-amt" required type="number" min="1" value="${s?.contractAmount || ''}" placeholder="320000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">रेट (₹/sq.ft या फिक्स)</label>
-              <input id="sm-rate" value="${escapeHtml(s?.rateInfo || '')}" placeholder="₹240 / sq.ft लेबर रेट" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">शुरू करने की तारीख</label>
-              <input id="sm-date" type="date" value="${s?.startDate || getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">स्थिति</label>
-              <select id="sm-status" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
-                <option value="चालू" ${s?.status === 'चालू' ? 'selected' : ''}>चालू</option>
-                <option value="पूर्ण" ${s?.status === 'पूर्ण' ? 'selected' : ''}>पूर्ण</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">काम का विवरण (जुड़ाई, छड़/ढलाई, प्लास्टर)</label>
-            <textarea id="sm-work" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200">${escapeHtml(s?.workDetails || '')}</textarea>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">साइट पर रखी प्लाई / बल्ली / औज़ार</label>
-            <textarea id="sm-ply" rows="2" placeholder="जैसे: 40 प्लाई, 60 बल्ली, वाइब्रेटर..." class="w-full px-3 py-2 rounded-xl border border-slate-200">${escapeHtml(s?.plyDetails || '')}</textarea>
-          </div>
-          <button type="submit" class="w-full py-3 bg-amber-500 text-slate-950 font-extrabold rounded-xl shadow">साइट सेव करें</button>
-        </form>
-      `);
-    }
-
-    function saveSiteForm(e, editId) {
-      e.preventDefault();
-      const data = {
-        name: document.getElementById('sm-name').value.trim(),
-        ownerName: document.getElementById('sm-owner').value.trim(),
-        ownerPhone: document.getElementById('sm-phone').value.trim(),
-        address: document.getElementById('sm-addr').value.trim(),
-        contractAmount: Number(document.getElementById('sm-amt').value) || 0,
-        rateInfo: document.getElementById('sm-rate').value.trim(),
-        startDate: document.getElementById('sm-date').value,
-        status: document.getElementById('sm-status').value,
-        workDetails: document.getElementById('sm-work').value.trim(),
-        plyDetails: document.getElementById('sm-ply').value.trim()
+      let fired = false;
+      const finish = () => {
+        if (fired) return;
+        fired = true;
+        setOrbState('standby', 'STANDBY • OFFLINE READY');
+        if (onEndCallback) onEndCallback();
       };
-      if (editId) {
-        const idx = state.sites.findIndex(x => x.id === editId);
-        if (idx > -1) state.sites[idx] = { ...state.sites[idx], ...data };
-        logActivity(`साइट "${data.name}" अपडेट की गई`);
-      } else {
-        state.sites.unshift({ id: generateId('s'), ...data, lat: null, lng: null, progress: 0 });
-        logActivity(`नई साइट "${data.name}" जोड़ी गई`);
-      }
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('साइट सफलतापूर्वक सेव हो गई!', 'success');
+      utter.onstart = () => setOrbState('speaking', 'SPEAKING • HINDI VOICE');
+      utter.onend = finish;
+      utter.onerror = finish;
+      window.speechSynthesis.speak(utter);
     }
 
-    function deleteSite(siteId) {
-      showConfirm('साइट हटाएं?', 'क्या आप इस साइट को हटाना चाहते हैं?', () => {
-        state.sites = state.sites.filter(s => s.id !== siteId);
-        selectedSiteId = null;
-        saveState();
-        renderApp();
-        showToast('साइट हटा दी गई।', 'info');
-      });
-    }
+    async function handleCommand(raw) {
+      const text = raw.trim();
+      if (!text) return;
+      appendMessage('user', text);
+      setOrbState('processing', 'PROCESSING COMMAND');
 
-    function openOwnerPaymentModal(defaultSiteId = '') {
-      if (!state.sites.length) { showToast('पहले कोई साइट जोड़ें।', 'warning'); return; }
-      openModal('मालिक से मिला पैसा (किस्त) दर्ज करें', `
-        <form onsubmit="saveOwnerPayment(event)" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold mb-1">साइट चुनें *</label>
-            <select id="op-site" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
-              ${state.sites.map(s => `<option value="${s.id}" ${s.id === defaultSiteId ? 'selected' : ''}>${escapeHtml(s.name)} (${escapeHtml(s.ownerName)})</option>`).join('')}
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-bold mb-1">राशि (₹) *</label><input id="op-amt" required type="number" min="1" placeholder="50000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-            <div><label class="block font-bold mb-1">माध्यम</label><select id="op-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white"><option value="नकद">नकद</option><option value="UPI / बैंक">UPI / बैंक</option></select></div>
-          </div>
-          <div><label class="block font-bold mb-1">तारीख</label><input id="op-date" type="date" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          <div><label class="block font-bold mb-1">विवरण</label><input id="op-note" placeholder="जैसे: छत ढलाई की किस्त" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-extrabold rounded-xl">किस्त सेव करें</button>
-        </form>
-      `);
-    }
+      const lower = text.toLowerCase();
+      const boss = state.userHonorific;
 
-    function saveOwnerPayment(e) {
-      e.preventDefault();
-      const siteId = document.getElementById('op-site').value;
-      const amount = Number(document.getElementById('op-amt').value) || 0;
-      const mode = document.getElementById('op-mode').value;
-      const date = document.getElementById('op-date').value;
-      const note = document.getElementById('op-note').value.trim() || 'किस्त प्राप्त';
-      const site = state.sites.find(s => s.id === siteId);
-
-      state.ownerPayments.unshift({ id: generateId('op'), siteId, amount, mode, date, note });
-      logActivity(`${site?.ownerName || 'मालिक'} से ${formatINR(amount)} प्राप्त हुए`, 'income');
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('मालिक से प्राप्त पैसा दर्ज हो गया!', 'success');
-    }
-
-    function openSiteExpenseModal(siteId) {
-      openModal('साइट का छोटा खर्च दर्ज करें', `
-        <form onsubmit="saveSiteExpense(event, '${siteId}')" class="space-y-3 text-xs">
-          <div><label class="block font-bold mb-1">खर्च का विवरण *</label><input id="se-desc" required placeholder="जैसे: चाय-नाश्ता, प्लाई ढुलाई भाड़ा, कील-तार" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-bold mb-1">राशि (₹) *</label><input id="se-amt" required type="number" min="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-            <div><label class="block font-bold mb-1">तारीख</label><input id="se-date" type="date" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          </div>
-          <button type="submit" class="w-full py-3 bg-rose-600 text-white font-extrabold rounded-xl">खर्च सेव करें</button>
-        </form>
-      `);
-    }
-
-    function saveSiteExpense(e, siteId) {
-      e.preventDefault();
-      const desc = document.getElementById('se-desc').value.trim();
-      const amount = Number(document.getElementById('se-amt').value) || 0;
-      const date = document.getElementById('se-date').value;
-      const site = state.sites.find(s => s.id === siteId);
-
-      state.siteExpenses.unshift({ id: generateId('se'), siteId, desc, amount, date });
-      logActivity(`${site?.name}: छोटा खर्च ${formatINR(amount)} (${desc})`, 'expense');
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('खर्च दर्ज हो गया!', 'success');
-    }
-
-    function printSiteStatement(siteId) {
-      const s = state.sites.find(x => x.id === siteId);
-      if (!s) return;
-      const rec = getSiteReceived(s.id);
-      const rem = Math.max(0, s.contractAmount - rec);
-      const pays = state.ownerPayments.filter(p => p.siteId === s.id);
-      printHindiPDF(`साइट हिसाब – ${s.name}`, `
-        <p style="font-size:12px;"><strong>मालिक:</strong> ${escapeHtml(s.ownerName)} (${escapeHtml(s.ownerPhone)})<br/><strong>पता:</strong> ${escapeHtml(s.address)}<br/><strong>काम:</strong> ${escapeHtml(s.workDetails)}</p>
-        <table style="width:100%;border-collapse:collapse;margin:12px 0;font-size:12px;">
-          <tr><td style="border:1px solid #cbd5e1;padding:7px;">कुल लेबर ठेका रकम</td><td style="border:1px solid #cbd5e1;padding:7px;font-weight:bold;text-align:right;">${formatINR(s.contractAmount)}</td></tr>
-          <tr><td style="border:1px solid #cbd5e1;padding:7px;">अब तक मिला पैसा</td><td style="border:1px solid #cbd5e1;padding:7px;color:#059669;font-weight:bold;text-align:right;">${formatINR(rec)}</td></tr>
-          <tr><td style="border:1px solid #cbd5e1;padding:7px;">मालिक पर बकाया</td><td style="border:1px solid #cbd5e1;padding:7px;color:#d97706;font-weight:bold;text-align:right;">${formatINR(rem)}</td></tr>
-        </table>
-        <h3 style="font-size:13px;margin-top:14px;">मिली किस्तों का विवरण</h3>
-        <table style="width:100%;border-collapse:collapse;font-size:12px;">
-          <thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">तारीख</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">विवरण</th><th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">राशि</th></tr></thead>
-          <tbody>${pays.map(p => `<tr><td style="border:1px solid #cbd5e1;padding:6px;">${formatDateHi(p.date)}</td><td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(p.note)} (${escapeHtml(p.mode)})</td><td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${formatINR(p.amount)}</td></tr>`).join('')}</tbody>
-        </table>
-      `);
-    }
-
-    /* =======================================================================
-       10. VIEW 3: WORKERS MANAGEMENT (मिस्त्री व लेबर + मोबाइल + GPS लोकेशन)
-    ======================================================================= */
-    function renderWorkersView() {
-      const filtered = state.workers.filter(w => workerFilterCat === 'सभी' || w.category === workerFilterCat);
-      const totalDue = state.workers.reduce((sum, w) => sum + getWorkerFinance(w.id).pending, 0);
-
-      return `
-        <div class="space-y-4 animate-fade-in">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">मिस्त्री और लेबर</h2>
-              <p class="text-xs text-slate-500">कुल ${state.workers.length} मजदूर • कुल बकाया: <strong class="text-rose-600">${formatINR(totalDue)}</strong></p>
-            </div>
-            <button onclick="openWorkerModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow flex items-center gap-1.5 shrink-0">
-              <i data-lucide="user-plus" class="w-4 h-4"></i> नया मजदूर
-            </button>
-          </div>
-
-          <!-- Category Filter Chips -->
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            ${['सभी', ...WORKER_CATEGORIES].map(c => `
-              <button onclick="workerFilterCat='${c}'; renderApp();" class="px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${workerFilterCat === c ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'}">${c}</button>
-            `).join('')}
-          </div>
-
-          <!-- Worker Cards -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            ${filtered.map(w => {
-              const fin = getWorkerFinance(w.id);
-              const site = state.sites.find(s => s.id === w.siteId);
-              const waText = encodeURIComponent(`नमस्ते ${w.name} जी, आपका हिसाब (ठेकेदार प्रो):\nकुल कमाई: ${formatINR(fin.totalEarned)}\nदिया गया पैसा/खर्ची: ${formatINR(fin.totalPaid)}\nबकाया पैसा: ${formatINR(fin.pending)}`);
-              return `
-                <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 font-extrabold flex items-center justify-center text-sm shrink-0">${escapeHtml(w.name.charAt(0))}</div>
-                      <div class="min-w-0">
-                        <h3 class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(w.name)}</h3>
-                        <p class="text-[11px] font-bold text-amber-700">${escapeHtml(w.category)} • ${formatINR(w.dailyWage)}/दिन</p>
-                      </div>
-                    </div>
-                    <div class="flex gap-1 shrink-0">
-                      <button onclick="openWorkerModal('${w.id}')" class="p-1.5 rounded-lg bg-slate-100 text-slate-600" title="संपादित करें"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
-                      <button onclick="deleteWorker('${w.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600" title="हटाएं"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                  </div>
-
-                  <!-- What Work They Do & Exact Location -->
-                  <div class="bg-slate-50 rounded-xl p-2.5 space-y-1 text-[11px] text-slate-700">
-                    <p><strong class="text-slate-900">क्या काम करते हैं:</strong> ${escapeHtml(w.workDesc || w.category)}</p>
-                    <p><strong class="text-slate-900">अभी किस साइट पर हैं:</strong> <span class="text-amber-800 font-bold">${escapeHtml(site?.name || 'किसी साइट पर नहीं')}</span></p>
-                    <p><strong class="text-slate-900">गाँव / पता:</strong> ${escapeHtml(w.village || '—')}</p>
-                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
-                      <button onclick="captureWorkerExactGPS('${w.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-bold flex items-center gap-1">
-                        <i data-lucide="locate-fixed" class="w-3 h-3 text-amber-400"></i> GPS लोकेशन सेव करें
-                      </button>
-                      ${w.lat && w.lng ? `
-                        <a href="https://www.google.com/maps?q=${w.lat},${w.lng}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center gap-1">
-                          <i data-lucide="map-pin" class="w-3 h-3"></i> मैप पर देखें
-                        </a>
-                      ` : ''}
-                    </div>
-                  </div>
-
-                  <!-- Finance Summary -->
-                  <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
-                    <div class="bg-slate-50 rounded-xl p-2"><span class="text-[9px] text-slate-400 block">कुल कमाई</span><strong>${formatINR(fin.totalEarned)}</strong></div>
-                    <div class="bg-emerald-50 rounded-xl p-2"><span class="text-[9px] text-emerald-700 block">खर्ची/भुगतान</span><strong class="text-emerald-700">${formatINR(fin.totalPaid)}</strong></div>
-                    <div class="bg-rose-50 rounded-xl p-2"><span class="text-[9px] text-rose-700 block">बकाया</span><strong class="text-rose-600">${formatINR(fin.pending)}</strong></div>
-                  </div>
-
-                  <!-- Action Buttons: Call, WhatsApp Share, Pay, History -->
-                  <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
-                    <a href="tel:${escapeHtml(w.phone)}" class="flex-1 py-2 px-2 rounded-xl bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center gap-1">
-                      <i data-lucide="phone" class="w-3.5 h-3.5"></i> कॉल
-                    </a>
-                    <a href="https://wa.me/${cleanPhoneForWA(w.phone)}?text=${waText}" target="_blank" rel="noopener" class="flex-1 py-2 px-2 rounded-xl bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center gap-1">
-                      <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> हिसाब भेजें
-                    </a>
-                    <button onclick="openWorkerPaymentModal('${w.id}')" class="flex-1 py-2 px-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold flex items-center justify-center gap-1">
-                      <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i> पैसा दें
-                    </button>
-                    <button onclick="openWorkerHistoryModal('${w.id}')" class="py-2 px-2.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold" title="भुगतान इतिहास">
-                      <i data-lucide="history" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('') || '<div class="col-span-2 bg-white p-8 rounded-2xl text-center text-xs text-slate-400">इस श्रेणी में कोई मजदूर नहीं है।</div>'}
-          </div>
-        </div>
-      `;
-    }
-
-    function captureWorkerExactGPS(workerId) {
-      const w = state.workers.find(x => x.id === workerId);
-      if (!w) return;
-      if (!navigator.geolocation) {
-        openManualGPSModal('worker', workerId);
-        return;
-      }
-      showToast('मजदूर की GPS लोकेशन ली जा रही है...', 'info');
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          w.lat = Number(pos.coords.latitude.toFixed(6));
-          w.lng = Number(pos.coords.longitude.toFixed(6));
-          saveState();
-          renderApp();
-          showToast(`${w.name} की GPS लोकेशन सेव हो गई!`, 'success');
-        },
-        () => {
-          showToast('GPS अनुमति नहीं मिली, कृपया मैनुअल लोकेशन डालें।', 'warning');
-          openManualGPSModal('worker', workerId);
-        },
-        { enableHighAccuracy: true, timeout: 7000 }
-      );
-    }
-
-    function openWorkerModal(editId = null, defaultSiteId = '') {
-      const w = editId ? state.workers.find(x => x.id === editId) : null;
-      openModal(w ? 'मजदूर जानकारी संपादित करें' : 'नया मिस्त्री / लेबर जोड़ें', `
-        <form onsubmit="saveWorkerForm(event, '${editId || ''}')" class="space-y-3 text-xs">
-          <div><label class="block font-bold mb-1">पूरा नाम *</label><input id="wm-name" required value="${escapeHtml(w?.name || '')}" placeholder="जैसे: रामकिशन मिस्त्री" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block font-bold mb-1">श्रेणी *</label>
-              <select id="wm-cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
-                ${WORKER_CATEGORIES.map(c => `<option value="${c}" ${w?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
-              </select>
-            </div>
-            <div><label class="block font-bold mb-1">रोज़ की दिहाड़ी (₹) *</label><input id="wm-wage" required type="number" min="1" value="${w?.dailyWage || ''}" placeholder="850" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          </div>
-          <div><label class="block font-bold mb-1">क्या काम करते हैं (विवरण)</label><input id="wm-desc" value="${escapeHtml(w?.workDesc || '')}" placeholder="जैसे: ईंट जुड़ाई, प्लाई ठोकना, छड़ बांधना" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-bold mb-1">मोबाइल नंबर *</label><input id="wm-phone" required type="tel" value="${escapeHtml(w?.phone || '')}" placeholder="9800112201" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-            <div><label class="block font-bold mb-1">गाँव / पता</label><input id="wm-village" value="${escapeHtml(w?.village || '')}" placeholder="गाँव या मोहल्ला" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">अभी किस साइट पर काम कर रहे हैं</label>
-            <select id="wm-site" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white">
-              <option value="">-- साइट चुनें --</option>
-              ${state.sites.map(s => `<option value="${s.id}" ${(w?.siteId || defaultSiteId) === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
-            </select>
-          </div>
-          <button type="submit" class="w-full py-3 bg-amber-500 text-slate-950 font-extrabold rounded-xl shadow">मजदूर सेव करें</button>
-        </form>
-      `);
-    }
-
-    function saveWorkerForm(e, editId) {
-      e.preventDefault();
-      const data = {
-        name: document.getElementById('wm-name').value.trim(),
-        category: document.getElementById('wm-cat').value,
-        dailyWage: Number(document.getElementById('wm-wage').value) || 0,
-        workDesc: document.getElementById('wm-desc').value.trim(),
-        phone: document.getElementById('wm-phone').value.trim(),
-        village: document.getElementById('wm-village').value.trim(),
-        siteId: document.getElementById('wm-site').value
-      };
-      if (editId) {
-        const idx = state.workers.findIndex(x => x.id === editId);
-        if (idx > -1) state.workers[idx] = { ...state.workers[idx], ...data };
-      } else {
-        state.workers.push({ id: generateId('w'), ...data, lat: null, lng: null });
-        logActivity(`नया मजदूर "${data.name}" (${data.category}) जोड़ा गया`);
-      }
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('मजदूर जानकारी सेव हो गई!', 'success');
-    }
-
-    function deleteWorker(workerId) {
-      showConfirm('मजदूर हटाएं?', 'क्या आप इस मजदूर को सूची से हटाना चाहते हैं?', () => {
-        state.workers = state.workers.filter(w => w.id !== workerId);
-        saveState();
-        renderApp();
-        showToast('मजदूर हटा दिया गया।', 'info');
-      });
-    }
-
-    function openWorkerPaymentModal(workerId) {
-      const w = state.workers.find(x => x.id === workerId);
-      if (!w) return;
-      const f = getWorkerFinance(workerId);
-      openModal(`पैसा / खर्ची दें: ${w.name}`, `
-        <form onsubmit="saveWorkerPayment(event, '${workerId}')" class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-rose-50 border border-rose-100 flex justify-between">
-            <span class="font-bold text-rose-800">वर्तमान बकाया पैसा:</span>
-            <strong class="text-rose-700">${formatINR(f.pending)}</strong>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div><label class="block font-bold mb-1">राशि (₹) *</label><input id="wp-amt" required type="number" min="1" value="${Math.round(f.pending) || 500}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-            <div><label class="block font-bold mb-1">माध्यम</label><select id="wp-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white"><option value="नकद">नकद</option><option value="UPI">UPI / बैंक</option></select></div>
-          </div>
-          <div><label class="block font-bold mb-1">तारीख</label><input id="wp-date" type="date" value="${getTodayISO()}" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          <div><label class="block font-bold mb-1">नोट (खर्ची / एडवांस / पूरा हिसाब)</label><input id="wp-note" value="खर्ची / मजदूरी भुगतान" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" /></div>
-          <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-extrabold rounded-xl">भुगतान दर्ज करें</button>
-        </form>
-      `);
-    }
-
-    function saveWorkerPayment(e, workerId) {
-      e.preventDefault();
-      const w = state.workers.find(x => x.id === workerId);
-      const amount = Number(document.getElementById('wp-amt').value) || 0;
-      const mode = document.getElementById('wp-mode').value;
-      const date = document.getElementById('wp-date').value;
-      const note = document.getElementById('wp-note').value.trim();
-
-      state.workerPayments.unshift({ id: generateId('wp'), workerId, amount, mode, date, note });
-      logActivity(`${w?.name} को ${formatINR(amount)} (${note}) दिया गया`, 'payment');
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('मजदूर को भुगतान दर्ज हो गया!', 'success');
-    }
-
-    function openWorkerHistoryModal(workerId) {
-      const w = state.workers.find(x => x.id === workerId);
-      if (!w) return;
-      const pays = state.workerPayments.filter(p => p.workerId === workerId);
-      openModal(`भुगतान इतिहास – ${w.name}`, pays.length === 0
-        ? '<p class="text-xs text-slate-400 text-center py-6">अभी कोई भुगतान दर्ज नहीं है।</p>'
-        : `<div class="space-y-2">
-            ${pays.map(p => `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
-                <div>
-                  <p class="font-bold text-slate-900">${escapeHtml(p.note)}</p>
-                  <p class="text-[10px] text-slate-500">${formatDateHi(p.date)} • ${escapeHtml(p.mode)}</p>
-                </div>
-                <strong class="text-emerald-700">${formatINR(p.amount)}</strong>
-              </div>
-            `).join('')}
-          </div>`
-      );
-    }
-
-    /* =======================================================================
-       11. VIEW 4: DAILY ATTENDANCE & SALARY (हाजिरी और पैसा)
-    ======================================================================= */
-    function renderAttendanceView() {
-      const dayRecs = state.attendance[selectedAttendanceDate] || {};
-      const list = state.workers.filter(w => attendanceSiteFilter === 'सभी' || w.siteId === attendanceSiteFilter);
-
-      return `
-        <div class="space-y-4 animate-fade-in">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">दैनिक हाजिरी और हिसाब</h2>
-              <p class="text-xs text-slate-500">एक टैप में पूरा दिन, आधा दिन, छुट्टी व ओवरटाइम लगाएं</p>
-            </div>
-            <button onclick="printAttendanceSalaryReport()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-1">
-              <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i> PDF रिपोर्ट
-            </button>
-          </div>
-
-          <!-- Date & Site Filter -->
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div>
-              <label class="block font-bold text-slate-500 mb-1">तारीख चुनें</label>
-              <input type="date" value="${selectedAttendanceDate}" onchange="selectedAttendanceDate=this.value; renderApp();" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-500 mb-1">साइट के अनुसार छांटें</label>
-              <select onchange="attendanceSiteFilter=this.value; renderApp();" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold">
-                <option value="सभी" ${attendanceSiteFilter === 'सभी' ? 'selected' : ''}>सभी साइटें</option>
-                ${state.sites.map(s => `<option value="${s.id}" ${attendanceSiteFilter === s.id ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-
-          <!-- Daily Attendance Cards -->
-          <div class="space-y-2.5">
-            ${list.map(w => {
-              const rec = dayRecs[w.id] || { status: '', overtime: 0 };
-              const fin = getWorkerFinance(w.id);
-              return `
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-xs space-y-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <div>
-                      <p class="text-xs sm:text-sm font-extrabold text-slate-900">${escapeHtml(w.name)} <span class="text-[10px] font-bold text-amber-700">(${escapeHtml(w.category)})</span></p>
-                      <p class="text-[11px] text-slate-500">दिहाड़ी: ${formatINR(w.dailyWage)} • बकाया: <strong class="text-rose-600">${formatINR(fin.pending)}</strong></p>
-                    </div>
-                    <button onclick="openWorkerPaymentModal('${w.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold shrink-0">पैसा / खर्ची दें</button>
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <button onclick="setAttendance('${w.id}','P')" class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition ${rec.status === 'P' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-100 text-slate-600'}">पूरा दिन (P)</button>
-                    <button onclick="setAttendance('${w.id}','H')" class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition ${rec.status === 'H' ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-100 text-slate-600'}">आधा (H)</button>
-                    <button onclick="setAttendance('${w.id}','A')" class="flex-1 py-2 px-2 rounded-xl text-xs font-extrabold transition ${rec.status === 'A' ? 'bg-rose-600 text-white shadow' : 'bg-slate-100 text-slate-600'}">छुट्टी (A)</button>
-                    <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
-                      <span class="text-[10px] font-bold text-slate-500">OT ₹</span>
-                      <input type="number" min="0" value="${rec.overtime || 0}" onchange="setOvertime('${w.id}', this.value)" class="w-14 bg-transparent text-xs font-extrabold outline-none" />
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('') || '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">इस फ़िल्टर में कोई मजदूर नहीं है।</div>'}
-          </div>
-
-          <!-- Monthly / Total Salary Summary Table -->
-          <div class="bg-white rounded-2xl p-4 border border-slate-100 space-y-3">
-            <h3 class="text-sm font-extrabold text-slate-900">सभी मजदूरों का कुल हाजिरी व वेतन सारांश</h3>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-600">
-                    <th class="p-2 rounded-l-lg">नाम</th>
-                    <th class="p-2 text-center">P / H</th>
-                    <th class="p-2 text-right">कमाई+OT</th>
-                    <th class="p-2 text-right">मिला</th>
-                    <th class="p-2 text-right rounded-r-lg">बकाया</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${state.workers.map(w => {
-                    const f = getWorkerFinance(w.id);
-                    return `
-                      <tr>
-                        <td class="p-2 font-bold">${escapeHtml(w.name)}</td>
-                        <td class="p-2 text-center">${f.present} / ${f.half}</td>
-                        <td class="p-2 text-right">${formatINR(f.totalEarned)}</td>
-                        <td class="p-2 text-right text-emerald-700">${formatINR(f.totalPaid)}</td>
-                        <td class="p-2 text-right font-extrabold text-rose-600">${formatINR(f.pending)}</td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function setAttendance(workerId, status) {
-      if (!state.attendance[selectedAttendanceDate]) state.attendance[selectedAttendanceDate] = {};
-      const old = state.attendance[selectedAttendanceDate][workerId] || { overtime: 0 };
-      state.attendance[selectedAttendanceDate][workerId] = { ...old, status };
-      saveState();
-      renderApp();
-    }
-
-    function setOvertime(workerId, val) {
-      if (!state.attendance[selectedAttendanceDate]) state.attendance[selectedAttendanceDate] = {};
-      const old = state.attendance[selectedAttendanceDate][workerId] || { status: 'P' };
-      state.attendance[selectedAttendanceDate][workerId] = { ...old, overtime: Math.max(0, Number(val) || 0) };
-      saveState();
-      renderApp();
-    }
-
-    function printAttendanceSalaryReport() {
-      const rows = state.workers.map(w => {
-        const f = getWorkerFinance(w.id);
-        return `<tr>
-          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(w.name)} (${escapeHtml(w.category)})</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${f.present}P / ${f.half}H</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${formatINR(f.totalEarned)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;">${formatINR(f.totalPaid)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-weight:bold;">${formatINR(f.pending)}</td>
-        </tr>`;
-      }).join('');
-      printHindiPDF('मजदूर हाजिरी और वेतन रिपोर्ट', `
-        <table style="width:100%;border-collapse:collapse;font-size:12px;">
-          <thead><tr style="background:#f1f5f9;">
-            <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">मजदूर</th>
-            <th style="border:1px solid #cbd5e1;padding:6px;">हाजिरी</th>
-            <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">कुल कमाई</th>
-            <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">भुगतान/खर्ची</th>
-            <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">बकाया</th>
-          </tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `);
-    }
-
-    /* =======================================================================
-       12. VIEW 5: AI SMART ACCOUNTANT (AI हिसाब-किताब सहायक)
-    ======================================================================= */
-    const AI_SUGGESTIONS = [
-      'राजपूत वाली साइट का पूरा हिसाब बताओ',
-      'किस मजदूर को कितना पैसा देना बाकी है?',
-      'मालिकों से कुल कितना पैसा लेना बाकी है?',
-      'अभी कौन सा मजदूर कहां और क्या काम कर रहा है?',
-      'मेरी कुल बचत (मुनाफा) कितनी है?'
-    ];
-
-    function renderAIView() {
-      const aiCfg = state.settings.ai;
-      const modeLabel = aiCfg.mode === 'gemini' && aiCfg.geminiApiKey
-        ? `Google Gemini AI (${aiCfg.model})`
-        : '100% ऑफ़लाइन लोकल AI (बिना इंटरनेट, सटीक डेटाबेस)';
-
-      return `
-        <div class="space-y-4 animate-fade-in">
-          <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-4 text-white shadow-md flex items-start justify-between gap-2">
-            <div>
-              <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i> AI हिसाब-किताब सहायक</h2>
-              <p class="text-[11px] text-amber-300 font-semibold mt-1">सक्रिय मोड: ${escapeHtml(modeLabel)}</p>
-              <p class="text-[11px] text-slate-300 mt-1">आपका डिजिटल मुनीम — वास्तविक खातों से तुरंत सटीक उत्तर</p>
-            </div>
-            <button onclick="switchTab('settings')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold shrink-0">API सेटिंग्स</button>
-          </div>
-
-          <!-- Suggestion Chips -->
-          <div class="flex flex-wrap gap-1.5">
-            ${AI_SUGGESTIONS.map(q => `
-              <button onclick="askAI('${escapeHtml(q)}')" class="px-3 py-1.5 rounded-full bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-400 text-[11px] font-bold text-slate-700 transition">${escapeHtml(q)}</button>
-            `).join('')}
-          </div>
-
-          <!-- Chat Box -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
-            <div id="ai-chat-box" class="p-4 space-y-3 min-h-[280px] max-h-[430px] overflow-y-auto bg-slate-50/60">
-              ${aiChatMessages.length === 0 ? `
-                <div class="text-center py-8 space-y-2">
-                  <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center"><i data-lucide="bot" class="w-6 h-6"></i></div>
-                  <p class="text-sm font-extrabold text-slate-800">नमस्ते ${escapeHtml(state.contractorName)}!</p>
-                  <p class="text-xs text-slate-500">ऊपर किसी भी प्रश्न पर टैप करें या नीचे हिंदी में अपना हिसाब पूछें।</p>
-                </div>
-              ` : aiChatMessages.map(m => `
-                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
-                  <div class="max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-xs ${
-                    m.role === 'user' ? 'bg-slate-900 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm'
-                  }">
-                    <div class="whitespace-pre-line">${m.html || escapeHtml(m.text)}</div>
-                    ${m.source ? `<p class="text-[10px] text-slate-400 mt-2 pt-1.5 border-t border-slate-100 font-semibold">${escapeHtml(m.source)}</p>` : ''}
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-
-            <form onsubmit="submitAIChat(event)" class="p-2.5 bg-white border-t border-slate-200 flex gap-2">
-              <input id="ai-input" type="text" placeholder="हिंदी में पूछें... जैसे: राजपूत साइट पर कितना बाकी है?" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-amber-500 text-xs outline-none" />
-              <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shrink-0">पूछें</button>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    function submitAIChat(e) {
-      e.preventDefault();
-      const inp = document.getElementById('ai-input');
-      const q = inp.value.trim();
-      if (!q) return;
-      inp.value = '';
-      askAI(q);
-    }
-
-    function askAI(question) {
-      aiChatMessages.push({ role: 'user', text: question });
-      renderApp();
-
-      const aiCfg = state.settings.ai;
-      if (aiCfg.mode === 'gemini' && aiCfg.geminiApiKey && navigator.onLine) {
-        if (aiCfg.requireConsent) {
-          showConfirm(
-            'Gemini AI गोपनीयता अनुमति',
-            'क्या आप इस प्रश्न का उत्तर पाने के लिए अपने खातों का सारांश Google Gemini API को भेजने की अनुमति देते हैं?',
-            () => runGeminiAPI(question)
-          );
-          return;
-        }
-        runGeminiAPI(question);
-        return;
-      }
-
-      const res = runOfflineLocalAI(question);
-      aiChatMessages.push({ role: 'ai', html: res.html, text: res.plain, source: 'ऑफ़लाइन लोकल AI (वास्तविक रिकॉर्ड से सत्यापित)' });
-      renderApp();
-    }
-
-    async function runGeminiAPI(question) {
-      aiChatMessages.push({ role: 'ai', text: 'Google Gemini AI आपके खातों का विश्लेषण कर रहा है...', source: 'प्रोसेसिंग...' });
-      renderApp();
-      const idx = aiChatMessages.length - 1;
-
-      const s = getGlobalSummary();
-      const context = `कुल ठेका: ${formatINR(s.totalContract)}, मालिक से मिला: ${formatINR(s.totalReceived)}, मालिक पर बकाया: ${formatINR(s.pendingFromOwners)}, मजदूरों को देना बाकी: ${formatINR(s.pendingToWorkers)}, छोटे खर्च: ${formatINR(s.totalSmallExpenses)}, बचत: ${formatINR(s.netProfit)}\n` +
-        'साइटें:\n' + state.sites.map(x => `- ${x.name} (मालिक: ${x.ownerName}): ठेका ${formatINR(x.contractAmount)}, मिला ${formatINR(getSiteReceived(x.id))}, बकाया ${formatINR(x.contractAmount - getSiteReceived(x.id))}, प्लाई: ${x.plyDetails}`).join('\n') +
-        '\nमजदूर:\n' + state.workers.map(w => `- ${w.name} (${w.category}, ${w.workDesc}), साइट: ${state.sites.find(x => x.id === w.siteId)?.name || 'कोई नहीं'}, पता: ${w.village}, बकाया: ${formatINR(getWorkerFinance(w.id).pending)}`).join('\n');
-
-      try {
-        const model = state.settings.ai.model || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.settings.ai.geminiApiKey)}`;
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `आप एक लेबर ठेकेदार के हिंदी अकाउंटेंट हैं। केवल नीचे दिए वास्तविक डेटा से संक्षिप्त और सटीक उत्तर दें। कोई काल्पनिक संख्या न जोड़ें।\n\nडेटा:\n${context}\n\nप्रश्न: ${question}` }] }]
-          })
+      // 1. Speed-Dial Calling
+      if (/कॉल|call|फोन|phone|लगाओ|dial/.test(lower)) {
+        const contact = state.contacts.find(c => {
+          const keys = [c.name, ...(c.aliases || '').split(',')].map(s => s.trim().toLowerCase()).filter(Boolean);
+          return keys.some(k => lower.includes(k));
         });
-        if (!resp.ok) throw new Error('API त्रुटि');
-        const data = await resp.json();
-        const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!ans) throw new Error('रिक्त उत्तर');
-        aiChatMessages[idx] = {
-          role: 'ai',
-          text: ans,
-          html: escapeHtml(ans).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'),
-          source: `Google Gemini AI (${model})`
-        };
-      } catch {
-        const fb = runOfflineLocalAI(question);
-        aiChatMessages[idx] = {
-          role: 'ai',
-          html: `<span class="text-[10px] text-amber-700 font-bold block mb-1">⚠️ Gemini API उपलब्ध नहीं था, ऑफ़लाइन लोकल AI से सटीक उत्तर:</span>` + fb.html,
-          text: fb.plain,
-          source: 'ऑफ़लाइन लोकल AI (फॉलबैक)'
-        };
-      }
-      renderApp();
-    }
-
-    function runOfflineLocalAI(rawQ) {
-      const q = rawQ.toLowerCase();
-      const s = getGlobalSummary();
-
-      // 1. Specific site match (e.g. राजपूत / कल्याणपुर)
-      const matchedSite = state.sites.find(st =>
-        q.includes(st.name.toLowerCase().split(' ')[0]) ||
-        q.includes(st.ownerName.toLowerCase().split(' ')[0])
-      );
-      if (matchedSite) {
-        const rec = getSiteReceived(matchedSite.id);
-        const rem = Math.max(0, matchedSite.contractAmount - rec);
-        const exp = getSiteSmallExpenses(matchedSite.id);
-        const wList = state.workers.filter(w => w.siteId === matchedSite.id);
-        const html = `
-          <strong>🏗️ ${escapeHtml(matchedSite.name)} (मालिक: ${escapeHtml(matchedSite.ownerName)})</strong>
-          <div class="mt-1.5 space-y-1">
-            • <strong>ठेका रकम:</strong> ${formatINR(matchedSite.contractAmount)} (${escapeHtml(matchedSite.rateInfo || 'लेबर रेट')})
-            • <strong>मालिक से मिला पैसा:</strong> <span class="text-emerald-700 font-bold">${formatINR(rec)}</span>
-            • <strong>मालिक पर बकाया:</strong> <span class="text-amber-700 font-extrabold">${formatINR(rem)}</span>
-            • <strong>छोटे खर्च (चाय/भाड़ा):</strong> ${formatINR(exp)}
-            • <strong>तैनात मजदूर (${wList.length}):</strong> ${wList.map(w => w.name).join(', ') || 'कोई नहीं'}
-            • <strong>साइट पर प्लाई/बल्ली:</strong> ${escapeHtml(matchedSite.plyDetails || '—')}
-          </div>
-        `;
-        return { html, plain: `${matchedSite.name}: ठेका ${formatINR(matchedSite.contractAmount)}, मिला ${formatINR(rec)}, बकाया ${formatINR(rem)}` };
-      }
-
-      // 2. Where is each worker & what work they do
-      if (q.includes('कहां') || q.includes('कहाँ') || q.includes('लोकेशन') || q.includes('क्या काम')) {
-        const lines = state.workers.map(w => {
-          const st = state.sites.find(x => x.id === w.siteId);
-          return `• <strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.category)}) — साइट: <strong>${escapeHtml(st?.name || 'तैनात नहीं')}</strong> | काम: ${escapeHtml(w.workDesc || w.category)} | पता: ${escapeHtml(w.village || '—')} | फोन: ${escapeHtml(w.phone)}`;
-        }).join('<br/>');
-        return { html: `<strong>📍 मजदूरों की वर्तमान लोकेशन और काम</strong><div class="mt-1.5 space-y-1">${lines}</div>`, plain: 'मजदूर लोकेशन सूची' };
-      }
-
-      // 3. Pending worker wages
-      if (q.includes('मजदूर') || q.includes('मिस्त्री') || q.includes('देना')) {
-        const lines = state.workers.map(w => {
-          const f = getWorkerFinance(w.id);
-          return `• <strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.category)}): कमाई ${formatINR(f.totalEarned)} − दिया ${formatINR(f.totalPaid)} = <strong class="text-rose-600">${formatINR(f.pending)} बाकी</strong>`;
-        }).join('<br/>');
-        return {
-          html: `<strong>👷 मजदूरों का बकाया हिसाब</strong><div class="mt-1.5">${lines}</div><div class="mt-2 p-2 rounded-lg bg-rose-50 font-extrabold text-rose-700">कुल मजदूरों को देना बाकी: ${formatINR(s.pendingToWorkers)}</div>`,
-          plain: `कुल मजदूरों को देना बाकी: ${formatINR(s.pendingToWorkers)}`
-        };
-      }
-
-      // 4. Pending from owners
-      if (q.includes('मालिक') || q.includes('लेना')) {
-        const lines = state.sites.map(st => {
-          const rec = getSiteReceived(st.id);
-          const rem = Math.max(0, st.contractAmount - rec);
-          return `• <strong>${escapeHtml(st.ownerName)}</strong> (${escapeHtml(st.name)}): ठेका ${formatINR(st.contractAmount)} − मिला ${formatINR(rec)} = <strong class="text-amber-700">${formatINR(rem)} बकाया</strong>`;
-        }).join('<br/>');
-        return {
-          html: `<strong>💰 मालिकों से बकाया हिसाब</strong><div class="mt-1.5">${lines}</div><div class="mt-2 p-2 rounded-lg bg-amber-50 font-extrabold text-amber-800">मालिकों से कुल लेना बाकी: ${formatINR(s.pendingFromOwners)}</div>`,
-          plain: `मालिकों से कुल लेना बाकी: ${formatINR(s.pendingFromOwners)}`
-        };
-      }
-
-      // 5. Net Profit / Default Full Summary
-      const html = `
-        <strong>📊 ठेकेदार का संपूर्ण हिसाब व बचत</strong>
-        <div class="mt-1.5 space-y-1">
-          • <strong>कुल ठेका रकम (${s.totalSites} साइटें):</strong> ${formatINR(s.totalContract)}
-          • <strong>मालिकों से कुल मिला पैसा:</strong> <span class="text-emerald-700 font-bold">${formatINR(s.totalReceived)}</span>
-          • <strong>मालिकों पर कुल बकाया:</strong> <span class="text-amber-700 font-bold">${formatINR(s.pendingFromOwners)}</span>
-          • <strong>मजदूरों की कुल कमाई:</strong> ${formatINR(s.totalWorkerEarned)} (दिया: ${formatINR(s.totalWorkerPaid)}, बाकी: <span class="text-rose-600 font-bold">${formatINR(s.pendingToWorkers)}</span>)
-          • <strong>साइट के छोटे खर्च (चाय/भाड़ा):</strong> ${formatINR(s.totalSmallExpenses)}
-          • <strong>आपकी अनुमानित बचत (Net Profit):</strong> <span class="text-emerald-700 font-extrabold">${formatINR(s.netProfit)}</span>
-        </div>
-      `;
-      return { html, plain: `अनुमानित बचत: ${formatINR(s.netProfit)}` };
-    }
-
-    /* =======================================================================
-       13. VIEW 6: SETTINGS (डेटाबेस API + GEMINI API + पिन लॉक + बैकअप)
-    ======================================================================= */
-    function renderSettingsView() {
-      const db = state.settings.db;
-      const ai = state.settings.ai;
-
-      return `
-        <div class="space-y-4 animate-fade-in">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-lg font-extrabold text-slate-900">सेटिंग्स एवं API कॉन्फ़िगरेशन</h2>
-              <p class="text-xs text-slate-500">डेटाबेस API, Google Gemini API, ऐप लॉक और बैकअप</p>
-            </div>
-            <button onclick="switchTab('dashboard')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold">वापस</button>
-          </div>
-
-          <!-- 1. DATABASE API CONFIGURATION -->
-          <div class="bg-white rounded-2xl p-4 border border-blue-200 shadow-xs space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                <i data-lucide="database" class="w-4 h-4 text-blue-600"></i> डेटाबेस एपीआई सेटिंग्स (Database API)
-              </h3>
-              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">${escapeHtml(db.provider.toUpperCase())}</span>
-            </div>
-
-            <div class="space-y-2.5 text-xs">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">डेटाबेस प्रदाता चुनें</label>
-                <select id="db-provider" onchange="state.settings.db.provider=this.value; saveState(); renderApp();" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold">
-                  <option value="local" ${db.provider === 'local' ? 'selected' : ''}>सिर्फ ऑफ़लाइन लोकल (बिना सर्वर)</option>
-                  <option value="firebase" ${db.provider === 'firebase' ? 'selected' : ''}>Firebase Realtime / Firestore</option>
-                  <option value="supabase" ${db.provider === 'supabase' ? 'selected' : ''}>Supabase Database</option>
-                  <option value="custom" ${db.provider === 'custom' ? 'selected' : ''}>Custom REST API</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Database Endpoint URL</label>
-                <input id="db-endpoint" value="${escapeHtml(db.endpoint || '')}" placeholder="https://your-project.firebaseio.com/data.json या Supabase URL" class="w-full px-3 py-2.5 rounded-xl border border-slate-200" />
-              </div>
-
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Database API Key / Secret Token</label>
-                <div class="flex gap-1.5">
-                  <input id="db-apikey" type="password" value="${escapeHtml(db.apiKey || '')}" placeholder="अपनी Database API Key / Token यहाँ डालें" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200" />
-                  <button type="button" onclick="toggleInputVisibility('db-apikey')" class="px-3 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="eye" class="w-4 h-4"></i></button>
-                </div>
-              </div>
-
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
-                <strong>सिंक स्थिति:</strong> <span id="db-sync-status">${escapeHtml(db.statusText || 'ऑफ़लाइन लोकल सक्रिय')}</span>
-              </div>
-
-              <div class="flex flex-wrap gap-2">
-                <button onclick="saveDatabaseSettings()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">सेटिंग्स सेव करें</button>
-                <button onclick="testAndSyncDatabase()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center gap-1.5">
-                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> कनेक्शन टेस्ट / सिंक करें
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. GOOGLE GEMINI API SETTINGS -->
-          <div class="bg-white rounded-2xl p-4 border border-amber-200 shadow-xs space-y-3">
-            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> Google Gemini API सेटिंग्स
-            </h3>
-
-            <div class="space-y-2.5 text-xs">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">AI मोड चुनें</label>
-                  <select id="ai-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold">
-                    <option value="local" ${ai.mode === 'local' ? 'selected' : ''}>ऑफ़लाइन लोकल AI (मुफ्त, बिना इंटरनेट)</option>
-                    <option value="gemini" ${ai.mode === 'gemini' ? 'selected' : ''}>ऑनलाइन Gemini AI (API Key से)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Gemini मॉडल</label>
-                  <select id="ai-model" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white font-semibold">
-                    <option value="gemini-2.5-flash" ${ai.model === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash (तेज़ व नवीनतम)</option>
-                    <option value="gemini-2.0-flash" ${ai.model === 'gemini-2.0-flash' ? 'selected' : ''}>gemini-2.0-flash</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Google Gemini API Key</label>
-                <div class="flex gap-1.5">
-                  <input id="ai-key" type="password" value="${escapeHtml(ai.geminiApiKey || '')}" placeholder="AIzaSy..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200" />
-                  <button type="button" onclick="toggleInputVisibility('ai-key')" class="px-3 rounded-xl bg-slate-100 text-slate-600"><i data-lucide="eye" class="w-4 h-4"></i></button>
-                </div>
-              </div>
-
-              <label class="flex items-center justify-between pt-1 cursor-pointer">
-                <span class="font-bold text-slate-700">Gemini को डेटा भेजने से पहले अनुमति पूछें</span>
-                <input id="ai-consent" type="checkbox" ${ai.requireConsent ? 'checked' : ''} class="w-4 h-4 accent-amber-500" />
-              </label>
-
-              <button onclick="saveGeminiSettings()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold">Gemini सेटिंग्स सेव करें</button>
-            </div>
-          </div>
-
-          <!-- 3. CONTRACTOR PROFILE & APP LOCK -->
-          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3 text-xs">
-            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> ठेकेदार का नाम व ऐप लॉक (PIN)</h3>
-            <div class="flex gap-2">
-              <input id="set-cname" value="${escapeHtml(state.contractorName)}" class="flex-1 px-3 py-2 rounded-xl border border-slate-200" />
-              <button onclick="state.contractorName=document.getElementById('set-cname').value.trim()||'ठेकेदार जी'; saveState(); showToast('नाम सेव हो गया!','success');" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold">सेव</button>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-              <span>ऐप लॉक पिन: <strong class="${state.settings.pin ? 'text-emerald-600' : 'text-slate-400'}">${state.settings.pin ? 'सक्रिय (4-अंक सेट)' : 'बंद'}</strong></span>
-              <div class="flex gap-1.5">
-                <button onclick="openPinModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold">${state.settings.pin ? 'पिन बदलें' : 'पिन सेट करें'}</button>
-                ${state.settings.pin ? `<button onclick="showLockScreen()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-bold">अभी लॉक करें</button><button onclick="removePin()" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 font-bold">हटाएं</button>` : ''}
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. BACKUP, RESTORE & DEMO RESET -->
-          <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs space-y-3 text-xs">
-            <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="hard-drive-download" class="w-4 h-4 text-slate-700"></i> बैकअप, रिस्टोर और रीसेट</h3>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white font-bold flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> JSON बैकअप डाउनलोड</button>
-              <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center gap-1">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i> बैकअप रिस्टोर
-                <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
-              </label>
-              <button onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 font-extrabold">डेमो डेटा रीसेट करें</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function toggleInputVisibility(inputId) {
-      const el = document.getElementById(inputId);
-      if (el) el.type = el.type === 'password' ? 'text' : 'password';
-    }
-
-    function saveDatabaseSettings() {
-      state.settings.db.provider = document.getElementById('db-provider').value;
-      state.settings.db.endpoint = document.getElementById('db-endpoint').value.trim();
-      state.settings.db.apiKey = document.getElementById('db-apikey').value.trim();
-      state.settings.db.statusText = state.settings.db.provider === 'local'
-        ? 'सिर्फ ऑफ़लाइन लोकल स्टोरेज सक्रिय'
-        : `${state.settings.db.provider.toUpperCase()} सेटिंग्स सेव की गईं`;
-      saveState();
-      renderApp();
-      showToast('डेटाबेस API सेटिंग्स सेव हो गईं!', 'success');
-    }
-
-    async function testAndSyncDatabase() {
-      saveDatabaseSettings();
-      const db = state.settings.db;
-      if (db.provider === 'local') {
-        showToast('ऑफ़लाइन लोकल स्टोरेज पूरी तरह सुरक्षित और तैयार है!', 'success');
-        return;
-      }
-      if (!db.endpoint) {
-        showToast('कृपया पहले Database Endpoint URL दर्ज करें।', 'warning');
-        return;
-      }
-      if (!navigator.onLine) {
-        showToast('अभी इंटरनेट बंद है। डेटा लोकल में सुरक्षित है।', 'warning');
-        return;
-      }
-      showToast('डेटाबेस सर्वर से कनेक्शन जाँचा जा रहा है...', 'info');
-      try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (db.apiKey) {
-          headers['Authorization'] = `Bearer ${db.apiKey}`;
-          headers['apikey'] = db.apiKey;
+        if (contact) {
+          const reply = `जी ${boss}, अभी ${contact.name} का नंबर लगा रही हूँ... बस एक सेकंड रुकिए।`;
+          appendMessage('assistant', `${reply}\n📞 ${contact.name} (${contact.phoneNumber})`);
+          speakHindi(reply, () => {
+            if (window.AndroidBridge && window.AndroidBridge.makeCall) {
+              window.AndroidBridge.makeCall(contact.phoneNumber);
+            }
+          });
+          return;
         }
-        const resp = await fetch(db.endpoint, { method: 'GET', headers });
-        if (resp.ok) {
-          db.lastSync = new Date().toISOString();
-          db.statusText = `कनेक्शन सफल • अंतिम सिंक: ${formatDateHi(getTodayISO())}`;
-          saveState();
-          renderApp();
-          showToast('डेटाबेस API कनेक्शन सफल रहा!', 'success');
-        } else {
-          throw new Error('HTTP ' + resp.status);
-        }
-      } catch (err) {
-        db.statusText = 'कनेक्शन नहीं हो सका (URL/Key या CORS जांचें) • लोकल डेटा सुरक्षित';
-        saveState();
-        renderApp();
-        showToast('सर्वर से कनेक्ट नहीं हो सका। URL/API Key जांचें।', 'error');
       }
+
+      // 2. App Launcher
+      const appMatch = state.appShortcuts.find(a => lower.includes(a.triggerName.toLowerCase()));
+      if (appMatch && (/खोल|open|चला|launch|start/.test(lower) || lower === appMatch.triggerName.toLowerCase())) {
+        const reply = `जी ${boss}, अभी ${appMatch.triggerName} खोल रही हूँ... एक पल रुकिए।`;
+        appendMessage('assistant', `${reply}\n🚀 ${appMatch.packageName}`);
+        speakHindi(reply, () => {
+          if (window.AndroidBridge && window.AndroidBridge.openApp) {
+            window.AndroidBridge.openApp(appMatch.packageName);
+          }
+        });
+        return;
+      }
+
+      // 3. Flashlight
+      if (/टॉर्च|torch|flashlight|फ्लैश/.test(lower)) {
+        const turnOff = /बंद|off|बुझा/.test(lower);
+        const reply = turnOff ? `जी ${boss}, फ्लैशलाइट बंद कर रही हूँ।` : `जी ${boss}, अभी फ्लैशलाइट जला रही हूँ... एक सेकंड।`;
+        appendMessage('assistant', reply);
+        speakHindi(reply, () => {
+          if (window.AndroidBridge && window.AndroidBridge.toggleFlashlight) {
+            window.AndroidBridge.toggleFlashlight(!turnOff);
+          }
+        });
+        return;
+      }
+
+      // 4. Time Offline
+      if (/टाइम|time|समय|बजे/.test(lower)) {
+        const nowStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        const reply = `जी ${boss}, अभी ${nowStr} बज रहे हैं।`;
+        appendMessage('assistant', reply);
+        speakHindi(reply);
+        return;
+      }
+
+      // 5. Optional Online Gemini Q&A
+      if (state.geminiApiKey && state.geminiApiKey.trim().length > 10) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey.trim())}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `You are ${state.assistantName}, a warm Hindi female AI assistant addressing the user as ${boss}. Reply concisely in Hindi (2 sentences): ${text}` }] }]
+            })
+          });
+          const data = await res.json();
+          const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text?.replace(/\*/g, '').trim();
+          if (ans) {
+            appendMessage('assistant', ans);
+            speakHindi(ans);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const fallback = `जी ${boss}, मैं ${state.assistantName} हूँ। ऑफ़लाइन मोड में कॉल, ऐप्स, टॉर्च और टाइम कमांड तैयार हैं — ऑनलाइन सवालों के लिए सेटिंग्स में Gemini API Key डालें।`;
+      appendMessage('assistant', fallback);
+      speakHindi(fallback);
     }
 
-    function saveGeminiSettings() {
-      state.settings.ai.mode = document.getElementById('ai-mode').value;
-      state.settings.ai.model = document.getElementById('ai-model').value;
-      state.settings.ai.geminiApiKey = document.getElementById('ai-key').value.trim();
-      state.settings.ai.requireConsent = document.getElementById('ai-consent').checked;
-      saveState();
-      showToast('Google Gemini API सेटिंग्स सेव हो गईं!', 'success');
+    function toggleVoiceListen() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        appendMessage('assistant', `जी ${state.userHonorific}, इस ब्राउज़र में Web Speech Mic उपलब्ध नहीं है — कृपया नीचे कमांड टाइप करें।`);
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('micBtn').classList.add('active');
+        setOrbState('listening', 'LISTENING • SPEAK NOW');
+      };
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        handleCommand(spoken);
+      };
+      recognition.onerror = () => setOrbState('standby', 'STANDBY • OFFLINE READY');
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById('micBtn').classList.remove('active');
+      };
+      recognition.start();
     }
 
-    function openPinModal() {
-      openModal('4-अंक का ऐप लॉक पिन सेट करें', `
-        <form onsubmit="saveNewPin(event)" class="space-y-3 text-xs">
-          <div><label class="block font-bold mb-1">नया 4-अंक पिन *</label><input id="p1" required type="password" inputmode="numeric" maxlength="4" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-center text-lg tracking-widest" /></div>
-          <div><label class="block font-bold mb-1">पिन दोबारा डालें *</label><input id="p2" required type="password" inputmode="numeric" maxlength="4" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-center text-lg tracking-widest" /></div>
-          <button type="submit" class="w-full py-3 bg-amber-500 text-slate-950 font-extrabold rounded-xl">पिन सेव करें</button>
-        </form>
-      `);
-    }
+    function renderSettingsLists() {
+      const cList = document.getElementById('contactsList');
+      cList.innerHTML = '';
+      state.contacts.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `<span><strong>${c.name}</strong> (${c.phoneNumber})</span><button class="danger-btn">Delete</button>`;
+        div.querySelector('button').onclick = () => { state.contacts.splice(idx, 1); renderSettingsLists(); };
+        cList.appendChild(div);
+      });
 
-    function saveNewPin(e) {
-      e.preventDefault();
-      const a = document.getElementById('p1').value.trim();
-      const b = document.getElementById('p2').value.trim();
-      if (!/^\d{4}$/.test(a)) { showToast('कृपया ठीक 4 अंक डालें।', 'warning'); return; }
-      if (a !== b) { showToast('दोनों पिन एक जैसे नहीं हैं।', 'error'); return; }
-      state.settings.pin = a;
-      saveState();
-      closeModal();
-      renderApp();
-      showToast('ऐप लॉक पिन सेट हो गया!', 'success');
-    }
-
-    function removePin() {
-      showConfirm('पिन हटाएं?', 'क्या आप ऐप लॉक पिन बंद करना चाहते हैं?', () => {
-        state.settings.pin = '';
-        saveState();
-        renderApp();
-        showToast('ऐप लॉक हटा दिया गया।', 'info');
+      const aList = document.getElementById('appsList');
+      aList.innerHTML = '';
+      state.appShortcuts.forEach((a, idx) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `<span><strong>${a.triggerName}</strong> (${a.packageName})</span><button class="danger-btn">Delete</button>`;
+        div.querySelector('button').onclick = () => { state.appShortcuts.splice(idx, 1); renderSettingsLists(); };
+        aList.appendChild(div);
       });
     }
 
-    function exportBackupJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `thekedar_pro_labour_backup_${getTodayISO()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('JSON बैकअप डाउनलोड हो गया!', 'success');
+    function openSettings() {
+      document.getElementById('setAssistantName').value = state.assistantName;
+      document.getElementById('setWakeWord').value = state.wakeWord;
+      document.getElementById('setBossName').value = state.userHonorific;
+      document.getElementById('setGeminiKey').value = state.geminiApiKey || '';
+      renderSettingsLists();
+      document.getElementById('settingsModal').classList.add('open');
     }
 
-    function importBackupJSON(event) {
-      const file = event.target.files?.[0];
+    document.getElementById('settingsBtn').onclick = openSettings;
+    document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.remove('open');
+    document.getElementById('overlayBtn').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.startOverlay) {
+        window.AndroidBridge.startOverlay();
+      } else {
+        appendMessage('assistant', `जी ${state.userHonorific}, फ्लोटिंग ओवरले नेटिव Android APK में चलता है।`);
+      }
+    };
+
+    document.getElementById('uploadCustomPhotoBtn').onclick = () => {
+      document.getElementById('photoFileInput').click();
+    };
+
+    document.getElementById('photoFileInput').onchange = (e) => {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!parsed.sites || !parsed.workers) throw new Error('Invalid');
-          state = parsed;
-          saveState();
-          renderApp();
-          showToast('बैकअप सफलतापूर्वक रिस्टोर हो गया!', 'success');
-        } catch {
-          showToast('गलत बैकअप फ़ाइल।', 'error');
-        }
+      reader.onload = () => {
+        state.avatarDataUrl = reader.result;
+        state.avatarMode = 'custom';
+        persistSettings({ avatarMode: 'custom' });
       };
-      reader.readAsText(file);
-    }
-
-    function resetDemoData() {
-      showConfirm('डेमो डेटा रीसेट करें?', 'क्या आप सारा डेटा हटाकर शुरुआती हिंदी डेमो डेटा वापस लाना चाहते हैं?', () => {
-        state = createDemoState();
-        aiChatMessages = [];
-        saveState();
-        renderApp();
-        showToast('डेमो डेटा रीसेट हो गया!', 'success');
-      });
-    }
-
-    /* =======================================================================
-       14. APP INITIALIZATION
-    ======================================================================= */
-    window.addEventListener('online', updateStatusBadge);
-    window.addEventListener('offline', updateStatusBadge);
-
-    window.onload = function() {
-      state = loadState();
-      updateStatusBadge();
-      if (state.settings.pin) showLockScreen();
-      renderApp();
-      lucide.createIcons();
+      reader.readAsDataURL(file);
     };
+
+    document.getElementById('resetDefaultMayaBtn').onclick = () => {
+      state.avatarMode = 'default';
+      persistSettings({ avatarMode: 'default' });
+    };
+
+    document.getElementById('darkCyberModeBtn').onclick = () => {
+      state.avatarMode = 'dark';
+      persistSettings({ avatarMode: 'dark' });
+    };
+
+    document.getElementById('addContactBtn').onclick = () => {
+      const name = document.getElementById('newContactName').value.trim();
+      const phone = document.getElementById('newContactPhone').value.trim();
+      if (name && phone) {
+        state.contacts.push({ id: 'c_' + Date.now(), name, aliases: name, phoneNumber: phone });
+        document.getElementById('newContactName').value = '';
+        document.getElementById('newContactPhone').value = '';
+        renderSettingsLists();
+      }
+    };
+
+    document.getElementById('addAppBtn').onclick = () => {
+      const triggerName = document.getElementById('newAppName').value.trim();
+      const packageName = document.getElementById('newAppPkg').value.trim();
+      if (triggerName && packageName) {
+        state.appShortcuts.push({ id: 'a_' + Date.now(), triggerName, packageName });
+        document.getElementById('newAppName').value = '';
+        document.getElementById('newAppPkg').value = '';
+        renderSettingsLists();
+      }
+    };
+
+    document.getElementById('toggleKeyEye').onclick = () => {
+      const inp = document.getElementById('setGeminiKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.assistantName = document.getElementById('setAssistantName').value.trim() || 'माया';
+      state.wakeWord = document.getElementById('setWakeWord').value.trim() || 'हे माया';
+      state.userHonorific = document.getElementById('setBossName').value.trim() || 'अक्षय बॉस';
+      state.geminiApiKey = document.getElementById('setGeminiKey').value.trim();
+      persistSettings();
+      document.getElementById('settingsModal').classList.remove('open');
+      const greet = `जी ${state.userHonorific}, नई सेटिंग्स सेव हो गई हैं। अब मैं ${state.assistantName} हूँ!`;
+      appendMessage('assistant', greet);
+      speakHindi(greet);
+    };
+
+    document.getElementById('downloadZipBtn').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.downloadProjectZip) {
+        window.AndroidBridge.downloadProjectZip();
+      } else {
+        alert('Open Maya AI Android App Settings to save or share the complete Maya-AI-Android-Project.zip bundle!');
+      }
+    };
+
+    document.getElementById('micBtn').onclick = toggleVoiceListen;
+    document.getElementById('reactorOrb').onclick = toggleVoiceListen;
+    document.getElementById('sendBtn').onclick = () => {
+      const inp = document.getElementById('cmdInput');
+      handleCommand(inp.value);
+      inp.value = '';
+    };
+    document.getElementById('cmdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleCommand(e.target.value);
+        e.target.value = '';
+      }
+    });
+    document.getElementById('clearLogBtn').onclick = () => { document.getElementById('commsLog').innerHTML = ''; };
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.onclick = () => handleCommand(btn.getAttribute('data-cmd'));
+    });
+
+    applySettingsToUI();
+    appendMessage('assistant', `नमस्ते ${state.userHonorific}! मैं ${state.assistantName} हूँ — आपकी ऑफ़लाइन-फ़र्स्ट वॉइस कमांड असिस्टेंट। बताइए, क्या हुक्म है?`);
   </script>
 </body>
 </html>
