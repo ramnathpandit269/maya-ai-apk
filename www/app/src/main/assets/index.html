@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <title>MAYA // Personal AI Command Center</title>
+  <style>
+    :root {
+      --bg-void: #050811;
+      --bg-panel: rgba(10, 17, 34, 0.78);
+      --bg-glass: rgba(14, 24, 48, 0.65);
+      --cyan: #00f3ff;
+      --cyan-dim: rgba(0, 243, 255, 0.16);
+      --cyan-border: rgba(0, 243, 255, 0.30);
+      --blue: #2563eb;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.18);
+      --crimson: #ff1e3c;
+      --crimson-deep: #990a1e;
+      --crimson-dim: rgba(255, 30, 60, 0.22);
+      --danger: #ef4444;
+      --text-primary: #e6f4ff;
+      --text-secondary: #8ba3c7;
+      --text-muted: #587094;
+      --font-hud: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, "Noto Sans Devanagari", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      background-color: var(--bg-void); color: var(--text-primary);
+      font-family: var(--font-hud); line-height: 1.45;
+    }
+
+    .hud-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(0, 243, 255, 0.10) 0%, transparent 50%),
+        radial-gradient(circle at 82% 85%, rgba(37, 99, 235, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 12% 75%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
+        var(--bg-void);
+    }
+
+    .hud-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(0, 243, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 243, 255, 0.045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: radial-gradient(circle at 50% 42%, black 35%, transparent 92%);
+      -webkit-mask-image: radial-gradient(circle at 50% 42%, black 35%, transparent 92%);
+    }
+
+    .app-shell {
+      position: relative; z-index: 1; display: flex; flex-direction: column;
+      height: 100%; height: 100dvh; max-width: 920px; margin: 0 auto;
+      padding: 8px 12px 10px; gap: 10px;
+    }
+
+    .hud-panel {
+      position: relative; background: var(--bg-panel);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 243, 255, 0.18); border-radius: var(--radius-lg);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .hud-panel::before, .hud-panel::after {
+      content: ""; position: absolute; width: 11px; height: 11px; pointer-events: none; opacity: 0.75;
+    }
+    .hud-panel::before { top: -1px; left: -1px; border-top: 2px solid var(--cyan); border-left: 2px solid var(--cyan); border-top-left-radius: 6px; }
+    .hud-panel::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--cyan); border-right: 2px solid var(--cyan); border-bottom-right-radius: 6px; }
+
+    .top-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; flex-shrink: 0; }
+    .brand-cluster { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-emblem {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: radial-gradient(circle, rgba(0, 243, 255, 0.25), rgba(37, 99, 235, 0.16));
+      border: 1px solid var(--cyan-border); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .assistant-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-primary); }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+      padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono);
+      font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: var(--emerald);
+    }
+    .status-badge[data-state="listening"] { background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
+    .status-badge[data-state="processing"] { background: rgba(37, 99, 235, 0.22); border-color: rgba(0, 243, 255, 0.45); color: var(--cyan); }
+    .status-badge[data-state="speaking"] { background: var(--cyan-dim); border-color: rgba(0, 243, 255, 0.55); color: var(--cyan); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .hud-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 36px; padding: 0 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--cyan-border); background: rgba(0, 243, 255, 0.08);
+      color: var(--text-primary); font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .hud-btn:active { transform: scale(0.96); }
+
+    /* Center Giant Cyber-Neural Orb / Crimson Maya Photo Orb */
+    .core-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 12px 8px; flex-shrink: 0; }
+    .reactor-wrap { position: relative; width: 174px; height: 174px; display: grid; place-items: center; cursor: pointer; user-select: none; }
+    .reactor-halo {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 30, 60, 0.28) 0%, rgba(0, 243, 255, 0.08) 54%, transparent 74%);
+      animation: idlePulse 3.0s infinite ease-in-out;
+    }
+    .ring { position: absolute; border-radius: 50%; pointer-events: none; }
+    .ring-outer { inset: 4px; border: 1.5px dashed rgba(255, 30, 60, 0.58); animation: spinCW 22s linear infinite; }
+    .ring-mid {
+      inset: 14px; border: 2.2px solid transparent; border-top-color: var(--crimson); border-bottom-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(255, 30, 60, 0.28); animation: spinCCW 9s linear infinite;
+    }
+    .ring-radar {
+      inset: 22px; border: 1px solid rgba(255, 30, 60, 0.34);
+      background: conic-gradient(from 0deg, rgba(255, 30, 60, 0.28) 0deg, transparent 74deg, transparent 360deg);
+      animation: spinCW 5.5s linear infinite;
+    }
+    .ring-crimson-pulse {
+      inset: 6px; border: 2.5px solid var(--crimson); opacity: 0; transform: scale(0.84);
+      box-shadow: 0 0 26px rgba(255, 30, 60, 0.72);
+    }
+    .reactor-core {
+      position: relative; z-index: 2; width: 118px; height: 118px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(255, 30, 60, 0.30), rgba(0, 243, 255, 0.12) 48%, rgba(5, 8, 17, 0.98) 78%);
+      border: 2.2px solid rgba(255, 30, 60, 0.88);
+      box-shadow: 0 0 28px rgba(255, 30, 60, 0.45), inset 0 0 18px rgba(255, 30, 60, 0.25);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .orb-photo {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center; border-radius: 50%; display: none; z-index: 2;
+    }
+    .orb-photo.visible { display: block; }
+    .core-sigil {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid var(--cyan); box-shadow: 0 0 16px var(--cyan), inset 0 0 12px var(--crimson);
+      position: relative;
+    }
+    .core-sigil::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--crimson); box-shadow: 0 0 12px var(--crimson); }
+    .wave-bars {
+      position: absolute; z-index: 3; bottom: 12px; display: flex; align-items: center; gap: 4px; height: 28px;
+      padding: 3px 8px; border-radius: 99px; background: rgba(5, 8, 17, 0.52); opacity: 0; transition: opacity 0.2s;
+    }
+    .wave-bar { width: 4px; height: 9px; border-radius: 99px; background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+    .wave-bar:nth-child(even) { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+    .reactor-wrap[data-state="listening"] .ring-crimson-pulse,
+    .reactor-wrap[data-state="speaking"] .ring-crimson-pulse {
+      animation: crimsonPulseExpand 1.15s infinite ease-out;
+    }
+    .reactor-wrap[data-state="listening"] .reactor-halo,
+    .reactor-wrap[data-state="speaking"] .reactor-halo {
+      background: radial-gradient(circle, rgba(255, 30, 60, 0.48) 0%, rgba(153, 10, 30, 0.22) 55%, transparent 76%);
+    }
+    .reactor-wrap[data-state="listening"] .ring-mid { border-top-color: var(--crimson); border-bottom-color: var(--cyan); animation-duration: 2.6s; }
+    .reactor-wrap[data-state="listening"] .reactor-core {
+      border-color: var(--crimson);
+      box-shadow: 0 0 38px rgba(255, 30, 60, 0.82), 0 0 14px rgba(255, 30, 60, 0.9);
+    }
+    .reactor-wrap[data-state="listening"] .wave-bars { opacity: 1; }
+    .reactor-wrap[data-state="listening"] .wave-bar { animation: eqBounce 0.50s infinite ease-in-out alternate; }
+
+    .reactor-wrap[data-state="speaking"] .ring-mid { border-top-color: var(--crimson); border-bottom-color: var(--cyan); animation-duration: 2.3s; }
+    .reactor-wrap[data-state="speaking"] .reactor-core {
+      border-color: var(--crimson);
+      box-shadow: 0 0 42px rgba(255, 30, 60, 0.88), 0 0 18px rgba(0, 243, 255, 0.4);
+    }
+    .reactor-wrap[data-state="speaking"] .wave-bars { opacity: 1; }
+    .reactor-wrap[data-state="speaking"] .wave-bar { animation: eqSpeak 0.42s infinite ease-in-out alternate; }
+
+    .reactor-wrap[data-state="processing"] .ring-mid { animation-duration: 1s; }
+    .wave-bar:nth-child(1) { animation-delay: 0.05s; }
+    .wave-bar:nth-child(2) { animation-delay: 0.18s; }
+    .wave-bar:nth-child(3) { animation-delay: 0s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.25s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.12s; }
+
+    .core-state-label { margin-top: 6px; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); }
+
+    /* Comms Log */
+    .comms-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .comms-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid rgba(0, 243, 255, 0.12); background: rgba(5, 8, 17, 0.48); }
+    .comms-title { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.11em; color: var(--text-secondary); }
+    .clear-btn { background: transparent; border: 1px solid rgba(139, 163, 199, 0.28); color: var(--text-secondary); border-radius: 6px; padding: 3px 9px; font-size: 0.7rem; cursor: pointer; }
+    .comms-log { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+    .msg-meta { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); margin-bottom: 3px; }
+    .msg-bubble { padding: 10px 13px; border-radius: var(--radius-md); font-size: 0.9rem; line-height: 1.48; white-space: pre-wrap; word-wrap: break-word; }
+    .msg-row.user .msg-bubble { background: linear-gradient(135deg, rgba(37, 99, 235, 0.36), rgba(0, 243, 255, 0.16)); border: 1px solid rgba(37, 99, 235, 0.55); border-bottom-right-radius: 4px; }
+    .msg-row.assistant .msg-bubble { background: rgba(14, 24, 48, 0.84); border: 1px solid rgba(0, 243, 255, 0.25); border-bottom-left-radius: 4px; box-shadow: inset 2px 0 0 var(--cyan); }
+
+    .chips-bar { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 4px; flex-shrink: 0; scrollbar-width: none; }
+    .chips-bar::-webkit-scrollbar { display: none; }
+    .chip-btn { flex-shrink: 0; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(0, 243, 255, 0.28); background: rgba(10, 17, 34, 0.9); color: var(--cyan); font-size: 0.78rem; cursor: pointer; }
+
+    .command-bar { display: flex; align-items: center; gap: 8px; padding: 8px; flex-shrink: 0; }
+    .mic-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--cyan-border); background: rgba(0, 243, 255, 0.10); color: var(--cyan); font-size: 1.15rem; cursor: pointer; flex-shrink: 0; }
+    .mic-btn.active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+    .command-input { flex: 1; min-width: 0; height: 44px; padding: 0 13px; border-radius: 12px; border: 1px solid rgba(0, 243, 255, 0.22); background: rgba(5, 8, 17, 0.8); color: var(--text-primary); font-size: 15px; outline: none; }
+    .send-btn { height: 44px; padding: 0 15px; border-radius: 12px; border: 1px solid rgba(0, 243, 255, 0.45); background: linear-gradient(135deg, rgba(0, 243, 255, 0.24), rgba(37, 99, 235, 0.38)); color: #fff; font-weight: 700; cursor: pointer; }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .settings-modal {
+      width: 100%; max-width: 520px; max-height: 92dvh; display: flex; flex-direction: column;
+      background: rgba(8, 14, 29, 0.97); border: 1px solid var(--cyan-border); border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid rgba(0, 243, 255, 0.18); }
+    .modal-title { font-size: 0.98rem; font-weight: 700; color: var(--cyan); letter-spacing: 0.06em; }
+    .modal-close { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(139, 163, 199, 0.3); background: transparent; color: #fff; font-size: 1rem; cursor: pointer; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .section-box { padding: 12px; border-radius: 12px; border: 1px solid rgba(0, 243, 255, 0.16); background: rgba(14, 24, 48, 0.55); display: flex; flex-direction: column; gap: 10px; }
+    .section-title { font-family: var(--font-mono); font-size: 0.72rem; color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; }
+    .hud-input { width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(0, 243, 255, 0.22); background: rgba(5, 8, 17, 0.88); color: var(--text-primary); font-size: 14px; outline: none; }
+    .row-2 { display: flex; gap: 8px; align-items: center; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(5, 8, 17, 0.72); border: 1px solid rgba(0, 243, 255, 0.14); font-size: 0.82rem; }
+    .danger-btn { border: 1px solid rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-radius: 7px; padding: 5px 9px; font-size: 0.75rem; cursor: pointer; }
+    .primary-btn { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--cyan); background: linear-gradient(135deg, rgba(0, 243, 255, 0.24), rgba(37, 99, 235, 0.42)); color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .zip-btn { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--emerald); background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(0, 243, 255, 0.18)); color: #ecfdf5; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .photo-preview { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--cyan); background: #050811; }
+
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes idlePulse { 0%, 100% { opacity: 0.65; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+    @keyframes crimsonPulseExpand { 0% { opacity: 0.92; transform: scale(0.84); } 100% { opacity: 0; transform: scale(1.16); } }
+    @keyframes eqBounce { 0% { height: 7px; } 100% { height: 24px; } }
+    @keyframes eqSpeak { 0% { height: 8px; } 100% { height: 26px; } }
+  </style>
+</head>
+<body>
+  <div class="hud-bg"></div>
+  <div class="hud-grid"></div>
+
+  <div class="app-shell">
+    <header class="hud-panel top-header">
+      <div class="brand-cluster">
+        <div class="brand-emblem">✦</div>
+        <div>
+          <div id="assistantTitle" class="assistant-title">MAYA</div>
+          <div id="statusBadge" class="status-badge" data-state="standby">
+            <span class="status-dot"></span>
+            <span id="statusText">STANDBY • OFFLINE READY</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="overlayBtn" class="hud-btn" title="Floating Overlay">🫧 Overlay</button>
+        <button id="settingsBtn" class="hud-btn" title="Settings">⚙️ CFG</button>
+      </div>
+    </header>
+
+    <section class="core-stage">
+      <div id="reactorOrb" class="reactor-wrap" data-state="standby">
+        <div class="reactor-halo"></div>
+        <div class="ring ring-crimson-pulse"></div>
+        <div class="ring ring-outer"></div>
+        <div class="ring ring-mid"></div>
+        <div class="ring ring-radar"></div>
+        <div class="reactor-core">
+          <img id="orbAvatarImg" class="orb-photo visible" src="maya_default_avatar.png" alt="Maya Cyber Avatar" />
+          <div id="coreSigil" class="core-sigil" style="display:none;"></div>
+          <div class="wave-bars">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+        </div>
+      </div>
+      <div id="coreLabel" class="core-state-label">TAP ORB OR SAY "हे माया"</div>
+    </section>
+
+    <main class="hud-panel comms-panel">
+      <div class="comms-header">
+        <div class="comms-title">NEURAL COMMS LOG // OFFLINE-FIRST ROUTER</div>
+        <button id="clearLogBtn" class="clear-btn">Clear</button>
+      </div>
+      <div id="commsLog" class="comms-log"></div>
+    </main>
+
+    <div class="chips-bar">
+      <button class="chip-btn" data-cmd="पापा जी को कॉल लगाओ">📞 पापा जी को कॉल लगाओ</button>
+      <button class="chip-btn" data-cmd="WhatsApp खोलो">💬 WhatsApp खोलो</button>
+      <button class="chip-btn" data-cmd="YouTube खोलो">▶️ YouTube खोलो</button>
+      <button class="chip-btn" data-cmd="टॉर्च जलाओ">🔦 टॉर्च जलाओ</button>
+      <button class="chip-btn" data-cmd="टाइम क्या हुआ है?">🕒 टाइम बताओ</button>
+    </div>
+
+    <div class="hud-panel command-bar">
+      <button id="micBtn" class="mic-btn" aria-label="Voice Listen">🎤</button>
+      <input id="cmdInput" class="command-input" type="text" placeholder="कमांड बोलें या टाइप करें..." />
+      <button id="sendBtn" class="send-btn">भेजें</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="settings-modal">
+      <div class="modal-head">
+        <div class="modal-title">⚙️ CFG // MAYA DYNAMIC SETTINGS</div>
+        <button id="closeSettingsBtn" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-box">
+          <div class="section-title">1. Dynamic Name & Wake Word</div>
+          <input id="setAssistantName" class="hud-input" placeholder="Assistant Name (e.g. माया / Jarvis)" />
+          <input id="setWakeWord" class="hud-input" placeholder="Wake Word (e.g. हे माया / Hey Jarvis)" />
+          <input id="setBossName" class="hud-input" placeholder="User Address (e.g. अक्षय बॉस)" />
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">2. Orb Avatar / सर्कल फोटो सेटिंग</div>
+          <div class="row-2">
+            <img id="settingsPhotoPreview" class="photo-preview" src="maya_default_avatar.png" alt="Orb Preview" />
+            <div id="avatarModeStatus" style="font-size:12px;color:#8ba3c7;flex:1;">डिफ़ॉल्ट क्रिमसन माया अवतार सक्रिय</div>
+          </div>
+          <input id="photoFileInput" type="file" accept="image/*" style="display:none;" />
+          <button id="uploadCustomPhotoBtn" class="hud-btn" style="width:100%;justify-content:center;">🖼️ नई फोटो चुनें (Upload Custom Photo)</button>
+          <button id="resetDefaultMayaBtn" class="hud-btn" style="width:100%;justify-content:center;border-color:rgba(255,30,60,0.6);background:rgba(255,30,60,0.16);">🔄 डिफ़ॉल्ट माया अवतार वापस लाएं (Reset to Default Maya Image)</button>
+          <button id="darkCyberModeBtn" class="hud-btn" style="width:100%;justify-content:center;border-color:rgba(0,243,255,0.45);background:rgba(5,8,17,0.85);">🌑 डार्क साइबर मोड (Hide Photo / Dark Core Only)</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">3. Custom Speed-Dial Contacts (Offline Direct Call)</div>
+          <div id="contactsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="row-2">
+            <input id="newContactName" class="hud-input" placeholder="Name (पापा जी)" />
+            <input id="newContactPhone" class="hud-input" placeholder="Phone (+91...)" />
+          </div>
+          <button id="addContactBtn" class="hud-btn" style="width:100%;">+ Add Speed-Dial Contact</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">4. Custom App Shortcuts (Offline Launcher)</div>
+          <div id="appsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div class="row-2">
+            <input id="newAppName" class="hud-input" placeholder="Trigger (WhatsApp)" />
+            <input id="newAppPkg" class="hud-input" placeholder="Package (com.whatsapp)" />
+          </div>
+          <button id="addAppBtn" class="hud-btn" style="width:100%;">+ Add App Shortcut</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">5. Optional Gemini API Key (Online Q&A Only)</div>
+          <div class="row-2">
+            <input id="setGeminiKey" class="hud-input" type="password" placeholder="Optional API Key (Offline works without it)" />
+            <button id="toggleKeyEye" class="hud-btn">👁</button>
+          </div>
+        </div>
+
+        <button id="saveSettingsBtn" class="primary-btn">💾 Save & Sync Settings</button>
+        <button id="downloadZipBtn" class="zip-btn">📦 Download Full Android Project (.ZIP)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'maya_ai_settings_v1';
+    const DEFAULT_AVATAR_SRC = 'maya_default_avatar.png';
+    const DEFAULT_SETTINGS = {
+      assistantName: 'माया',
+      wakeWord: 'हे माया',
+      userHonorific: 'अक्षय बॉस',
+      avatarMode: 'default',
+      avatarDataUrl: '',
+      geminiApiKey: '',
+      voicePitch: 1.12,
+      voiceRate: 0.96,
+      contacts: [
+        { id: 'c1', name: 'पापा जी', aliases: 'papa,dad,father', phoneNumber: '+919876543210' },
+        { id: 'c2', name: 'मम्मी जी', aliases: 'mummy,mom,maa', phoneNumber: '+919876543211' }
+      ],
+      appShortcuts: [
+        { id: 'a1', triggerName: 'WhatsApp', packageName: 'com.whatsapp' },
+        { id: 'a2', triggerName: 'Instagram', packageName: 'com.instagram.android' },
+        { id: 'a3', triggerName: 'YouTube', packageName: 'com.google.android.youtube' }
+      ]
+    };
+
+    let state = loadSettings();
+    let recognition = null;
+    let isListening = false;
+
+    function loadSettings() {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getSavedSettings === 'function') {
+          const nativeJson = window.AndroidBridge.getSavedSettings();
+          if (nativeJson) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(nativeJson));
+        }
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(saved));
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    }
+
+    function persistSettings(extraFlags = {}) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (window.AndroidBridge && typeof window.AndroidBridge.syncSettings === 'function') {
+        try {
+          window.AndroidBridge.syncSettings(JSON.stringify(Object.assign({}, state, extraFlags)));
+        } catch (e) {}
+      }
+      applySettingsToUI();
+    }
+
+    function applySettingsToUI() {
+      const displayTitle = state.assistantName === 'माया' ? 'MAYA' : state.assistantName.toUpperCase();
+      document.getElementById('assistantTitle').textContent = displayTitle;
+      document.title = displayTitle + ' // Personal AI Command Center';
+      document.getElementById('coreLabel').textContent = `TAP ORB OR SAY "${state.wakeWord}"`;
+
+      const img = document.getElementById('orbAvatarImg');
+      const sigil = document.getElementById('coreSigil');
+      const preview = document.getElementById('settingsPhotoPreview');
+      const modeStatus = document.getElementById('avatarModeStatus');
+      const mode = state.avatarMode || 'default';
+
+      if (mode === 'dark') {
+        img.removeAttribute('src');
+        img.classList.remove('visible');
+        sigil.style.display = 'block';
+        preview.style.opacity = '0.25';
+        preview.removeAttribute('src');
+        if (modeStatus) modeStatus.textContent = '🌑 डार्क साइबर एनर्जी कोर सक्रिय';
+      } else if (mode === 'custom' && state.avatarDataUrl) {
+        img.src = state.avatarDataUrl;
+        img.classList.add('visible');
+        sigil.style.display = 'none';
+        preview.style.opacity = '1';
+        preview.src = state.avatarDataUrl;
+        if (modeStatus) modeStatus.textContent = '🖼️ कस्टम फोटो सक्रिय';
+      } else {
+        img.src = DEFAULT_AVATAR_SRC;
+        img.classList.add('visible');
+        sigil.style.display = 'none';
+        preview.style.opacity = '1';
+        preview.src = DEFAULT_AVATAR_SRC;
+        if (modeStatus) modeStatus.textContent = '🔄 डिफ़ॉल्ट क्रिमसन माया अवतार सक्रिय';
+      }
+    }
+
+    function setOrbState(mode, statusMsg) {
+      document.getElementById('reactorOrb').setAttribute('data-state', mode);
+      document.getElementById('statusBadge').setAttribute('data-state', mode);
+      document.getElementById('statusText').textContent = statusMsg;
+    }
+
+    function appendMessage(role, text) {
+      const log = document.getElementById('commsLog');
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + role;
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const who = role === 'user' ? state.userHonorific : state.assistantName;
+      row.innerHTML = `<div class="msg-meta">${who} • ${now}</div><div class="msg-bubble"></div>`;
+      row.querySelector('.msg-bubble').textContent = text;
+      log.appendChild(row);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function speakHindi(text, onEndCallback) {
+      if (!('speechSynthesis' in window)) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.replace(/\.\.\./g, ', '));
+      utter.lang = 'hi-IN';
+      utter.pitch = state.voicePitch || 1.12;
+      utter.rate = state.voiceRate || 0.96;
+      const voices = window.speechSynthesis.getVoices();
+      const hiFemale = voices.find(v => v.lang.toLowerCase().startsWith('hi') && /female|google|lekha|swara/i.test(v.name))
+        || voices.find(v => v.lang.toLowerCase().startsWith('hi'));
+      if (hiFemale) utter.voice = hiFemale;
+
+      let fired = false;
+      const finish = () => {
+        if (fired) return;
+        fired = true;
+        setOrbState('standby', 'STANDBY • OFFLINE READY');
+        if (onEndCallback) onEndCallback();
+      };
+      utter.onstart = () => setOrbState('speaking', 'SPEAKING • HINDI VOICE');
+      utter.onend = finish;
+      utter.onerror = finish;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function handleCommand(raw) {
+      const text = raw.trim();
+      if (!text) return;
+      appendMessage('user', text);
+      setOrbState('processing', 'PROCESSING COMMAND');
+
+      const lower = text.toLowerCase();
+      const boss = state.userHonorific;
+
+      // 1. Speed-Dial Calling
+      if (/कॉल|call|फोन|phone|लगाओ|dial/.test(lower)) {
+        const contact = state.contacts.find(c => {
+          const keys = [c.name, ...(c.aliases || '').split(',')].map(s => s.trim().toLowerCase()).filter(Boolean);
+          return keys.some(k => lower.includes(k));
+        });
+        if (contact) {
+          const reply = `जी ${boss}, अभी ${contact.name} का नंबर लगा रही हूँ... बस एक सेकंड रुकिए।`;
+          appendMessage('assistant', `${reply}\n📞 ${contact.name} (${contact.phoneNumber})`);
+          speakHindi(reply, () => {
+            if (window.AndroidBridge && window.AndroidBridge.makeCall) {
+              window.AndroidBridge.makeCall(contact.phoneNumber);
+            }
+          });
+          return;
+        }
+      }
+
+      // 2. App Launcher
+      const appMatch = state.appShortcuts.find(a => lower.includes(a.triggerName.toLowerCase()));
+      if (appMatch && (/खोल|open|चला|launch|start/.test(lower) || lower === appMatch.triggerName.toLowerCase())) {
+        const reply = `जी ${boss}, अभी ${appMatch.triggerName} खोल रही हूँ... एक पल रुकिए।`;
+        appendMessage('assistant', `${reply}\n🚀 ${appMatch.packageName}`);
+        speakHindi(reply, () => {
+          if (window.AndroidBridge && window.AndroidBridge.openApp) {
+            window.AndroidBridge.openApp(appMatch.packageName);
+          }
+        });
+        return;
+      }
+
+      // 3. Flashlight
+      if (/टॉर्च|torch|flashlight|फ्लैश/.test(lower)) {
+        const turnOff = /बंद|off|बुझा/.test(lower);
+        const reply = turnOff ? `जी ${boss}, फ्लैशलाइट बंद कर रही हूँ।` : `जी ${boss}, अभी फ्लैशलाइट जला रही हूँ... एक सेकंड।`;
+        appendMessage('assistant', reply);
+        speakHindi(reply, () => {
+          if (window.AndroidBridge && window.AndroidBridge.toggleFlashlight) {
+            window.AndroidBridge.toggleFlashlight(!turnOff);
+          }
+        });
+        return;
+      }
+
+      // 4. Time Offline
+      if (/टाइम|time|समय|बजे/.test(lower)) {
+        const nowStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        const reply = `जी ${boss}, अभी ${nowStr} बज रहे हैं।`;
+        appendMessage('assistant', reply);
+        speakHindi(reply);
+        return;
+      }
+
+      // 5. Optional Online Gemini Q&A
+      if (state.geminiApiKey && state.geminiApiKey.trim().length > 10) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey.trim())}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `You are ${state.assistantName}, a warm Hindi female AI assistant addressing the user as ${boss}. Reply concisely in Hindi (2 sentences): ${text}` }] }]
+            })
+          });
+          const data = await res.json();
+          const ans = data?.candidates?.[0]?.content?.parts?.[0]?.text?.replace(/\*/g, '').trim();
+          if (ans) {
+            appendMessage('assistant', ans);
+            speakHindi(ans);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const fallback = `जी ${boss}, मैं ${state.assistantName} हूँ। ऑफ़लाइन मोड में कॉल, ऐप्स, टॉर्च और टाइम कमांड तैयार हैं — ऑनलाइन सवालों के लिए सेटिंग्स में Gemini API Key डालें।`;
+      appendMessage('assistant', fallback);
+      speakHindi(fallback);
+    }
+
+    function toggleVoiceListen() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        appendMessage('assistant', `जी ${state.userHonorific}, इस ब्राउज़र में Web Speech Mic उपलब्ध नहीं है — कृपया नीचे कमांड टाइप करें।`);
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('micBtn').classList.add('active');
+        setOrbState('listening', 'LISTENING • SPEAK NOW');
+      };
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        handleCommand(spoken);
+      };
+      recognition.onerror = () => setOrbState('standby', 'STANDBY • OFFLINE READY');
+      recognition.onend = () => {
+        isListening = false;
+        document.getElementById('micBtn').classList.remove('active');
+      };
+      recognition.start();
+    }
+
+    function renderSettingsLists() {
+      const cList = document.getElementById('contactsList');
+      cList.innerHTML = '';
+      state.contacts.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `<span><strong>${c.name}</strong> (${c.phoneNumber})</span><button class="danger-btn">Delete</button>`;
+        div.querySelector('button').onclick = () => { state.contacts.splice(idx, 1); renderSettingsLists(); };
+        cList.appendChild(div);
+      });
+
+      const aList = document.getElementById('appsList');
+      aList.innerHTML = '';
+      state.appShortcuts.forEach((a, idx) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `<span><strong>${a.triggerName}</strong> (${a.packageName})</span><button class="danger-btn">Delete</button>`;
+        div.querySelector('button').onclick = () => { state.appShortcuts.splice(idx, 1); renderSettingsLists(); };
+        aList.appendChild(div);
+      });
+    }
+
+    function openSettings() {
+      document.getElementById('setAssistantName').value = state.assistantName;
+      document.getElementById('setWakeWord').value = state.wakeWord;
+      document.getElementById('setBossName').value = state.userHonorific;
+      document.getElementById('setGeminiKey').value = state.geminiApiKey || '';
+      renderSettingsLists();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    document.getElementById('settingsBtn').onclick = openSettings;
+    document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.remove('open');
+    document.getElementById('overlayBtn').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.startOverlay) {
+        window.AndroidBridge.startOverlay();
+      } else {
+        appendMessage('assistant', `जी ${state.userHonorific}, फ्लोटिंग ओवरले नेटिव Android APK में चलता है।`);
+      }
+    };
+
+    document.getElementById('uploadCustomPhotoBtn').onclick = () => {
+      document.getElementById('photoFileInput').click();
+    };
+
+    document.getElementById('photoFileInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.avatarDataUrl = reader.result;
+        state.avatarMode = 'custom';
+        persistSettings({ avatarMode: 'custom' });
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById('resetDefaultMayaBtn').onclick = () => {
+      state.avatarMode = 'default';
+      persistSettings({ avatarMode: 'default' });
+    };
+
+    document.getElementById('darkCyberModeBtn').onclick = () => {
+      state.avatarMode = 'dark';
+      persistSettings({ avatarMode: 'dark' });
+    };
+
+    document.getElementById('addContactBtn').onclick = () => {
+      const name = document.getElementById('newContactName').value.trim();
+      const phone = document.getElementById('newContactPhone').value.trim();
+      if (name && phone) {
+        state.contacts.push({ id: 'c_' + Date.now(), name, aliases: name, phoneNumber: phone });
+        document.getElementById('newContactName').value = '';
+        document.getElementById('newContactPhone').value = '';
+        renderSettingsLists();
+      }
+    };
+
+    document.getElementById('addAppBtn').onclick = () => {
+      const triggerName = document.getElementById('newAppName').value.trim();
+      const packageName = document.getElementById('newAppPkg').value.trim();
+      if (triggerName && packageName) {
+        state.appShortcuts.push({ id: 'a_' + Date.now(), triggerName, packageName });
+        document.getElementById('newAppName').value = '';
+        document.getElementById('newAppPkg').value = '';
+        renderSettingsLists();
+      }
+    };
+
+    document.getElementById('toggleKeyEye').onclick = () => {
+      const inp = document.getElementById('setGeminiKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    };
+
+    document.getElementById('saveSettingsBtn').onclick = () => {
+      state.assistantName = document.getElementById('setAssistantName').value.trim() || 'माया';
+      state.wakeWord = document.getElementById('setWakeWord').value.trim() || 'हे माया';
+      state.userHonorific = document.getElementById('setBossName').value.trim() || 'अक्षय बॉस';
+      state.geminiApiKey = document.getElementById('setGeminiKey').value.trim();
+      persistSettings();
+      document.getElementById('settingsModal').classList.remove('open');
+      const greet = `जी ${state.userHonorific}, नई सेटिंग्स सेव हो गई हैं। अब मैं ${state.assistantName} हूँ!`;
+      appendMessage('assistant', greet);
+      speakHindi(greet);
+    };
+
+    document.getElementById('downloadZipBtn').onclick = () => {
+      if (window.AndroidBridge && window.AndroidBridge.downloadProjectZip) {
+        window.AndroidBridge.downloadProjectZip();
+      } else {
+        alert('Open Maya AI Android App Settings to save or share the complete Maya-AI-Android-Project.zip bundle!');
+      }
+    };
+
+    document.getElementById('micBtn').onclick = toggleVoiceListen;
+    document.getElementById('reactorOrb').onclick = toggleVoiceListen;
+    document.getElementById('sendBtn').onclick = () => {
+      const inp = document.getElementById('cmdInput');
+      handleCommand(inp.value);
+      inp.value = '';
+    };
+    document.getElementById('cmdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleCommand(e.target.value);
+        e.target.value = '';
+      }
+    });
+    document.getElementById('clearLogBtn').onclick = () => { document.getElementById('commsLog').innerHTML = ''; };
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.onclick = () => handleCommand(btn.getAttribute('data-cmd'));
+    });
+
+    applySettingsToUI();
+    appendMessage('assistant', `नमस्ते ${state.userHonorific}! मैं ${state.assistantName} हूँ — आपकी ऑफ़लाइन-फ़र्स्ट वॉइस कमांड असिस्टेंट। बताइए, क्या हुक्म है?`);
+  </script>
+</body>
+</html>
