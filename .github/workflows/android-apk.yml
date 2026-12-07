@@ -1,4 +1,4 @@
-# Build-ID: 1796628035018
+# Build-ID: 1796634960170
 name: Build Android APK
 
 on:
@@ -24,15 +24,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Install Capacitor Dependencies
-        run: npm install
-
-      - name: Add & Sync Capacitor Android
-        run: |
-          rm -rf android
-          npx cap add android
-          npx cap sync android
 
       - name: Patch AndroidManifest android:exported
         run: |
@@ -71,16 +62,24 @@ jobs:
                       print("Manifest already compliant: " + fpath)
           PYEOF
 
-      - name: Compile Real Debug APK
+      - name: Compile Native Android Debug APK
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -f "./gradlew" ]; then
+            sed -i 's/\r$//' gradlew
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Sign & Align APK
         run: |
           mkdir -p output_apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk output_apk/app-unsigned.apk
+          RAW_APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$RAW_APK" ]; then
+            RAW_APK=$(find app/build/outputs/apk/debug -maxdepth 2 -name "*.apk" | head -n 1)
+          fi
+          cp "$RAW_APK" output_apk/app-unsigned.apk
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS=$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)
           rm -f /tmp/debug.keystore
