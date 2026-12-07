@@ -1,4 +1,5 @@
-# Build-ID: 1796637589368
+# Build-ID: 1796652835168
+# Package-ID: com.akshay.app.mayaaiapk
 name: Build Android APK
 
 on:
@@ -25,19 +26,45 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor Dependencies
-        run: npm install
-
-      - name: Add & Sync Capacitor Android
-        run: |
-          rm -rf android
-          npx cap add android
-          npx cap sync android
-
-      - name: Patch AndroidManifest android:exported
+      - name: Set Unique applicationId & Patch AndroidManifest
         run: |
           python3 - << 'PYEOF'
           import os, re, xml.etree.ElementTree as ET
+
+          APP_ID = "com.akshay.app.mayaaiapk"
+          for candidate in ("app/build.gradle", "app/build.gradle.kts"):
+              if not os.path.isfile(candidate):
+                  continue
+              with open(candidate, "r", encoding="utf-8") as fh:
+                  lines = fh.readlines()
+              out = []
+              replaced = False
+              for line in lines:
+                  stripped = line.lstrip()
+                  if stripped.startswith("applicationId") and (len(stripped) == 13 or stripped[13] in (" ", "=", chr(9))):
+                      indent = line[:len(line) - len(stripped)]
+                      if candidate.endswith(".kts") or "=" in stripped.split("//")[0]:
+                          out.append(indent + 'applicationId = "' + APP_ID + '"' + chr(10))
+                      else:
+                          out.append(indent + 'applicationId "' + APP_ID + '"' + chr(10))
+                      replaced = True
+                  else:
+                      out.append(line)
+              if not replaced:
+                  new_out = []
+                  for line in out:
+                      new_out.append(line)
+                      if not replaced and "defaultConfig" in line and "{" in line:
+                          indent = line[:len(line) - len(line.lstrip())] + "    "
+                          if candidate.endswith(".kts"):
+                              new_out.append(indent + 'applicationId = "' + APP_ID + '"' + chr(10))
+                          else:
+                              new_out.append(indent + 'applicationId "' + APP_ID + '"' + chr(10))
+                          replaced = True
+                  out = new_out
+              with open(candidate, "w", encoding="utf-8") as fh:
+                  fh.writelines(out)
+              print("Updated applicationId -> " + APP_ID + " in " + candidate)
 
           ANDROID_NS = "http://schemas.android.com/apk/res/android"
           EXPORTED_ATTR = "{" + ANDROID_NS + "}exported"
@@ -71,16 +98,24 @@ jobs:
                       print("Manifest already compliant: " + fpath)
           PYEOF
 
-      - name: Compile Real Debug APK
+      - name: Compile Native Android Debug APK
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -f "./gradlew" ]; then
+            sed -i 's/\r$//' gradlew
+            chmod +x gradlew
+            ./gradlew assembleDebug
+          else
+            gradle assembleDebug
+          fi
 
       - name: Sign & Align APK
         run: |
           mkdir -p output_apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk output_apk/app-unsigned.apk
+          RAW_APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$RAW_APK" ]; then
+            RAW_APK=$(find app/build/outputs/apk/debug -maxdepth 2 -name "*.apk" | head -n 1)
+          fi
+          cp "$RAW_APK" output_apk/app-unsigned.apk
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS=$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)
           rm -f /tmp/debug.keystore
