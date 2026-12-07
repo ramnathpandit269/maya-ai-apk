@@ -1,0 +1,9 @@
+{
+  "appId": "com.akshay.studio.v3",
+  "appName": "Maya AI",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
