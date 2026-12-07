@@ -1,4 +1,4 @@
-# Build-ID: 1796626755012
+# Build-ID: 1796627893127
 name: Build Android APK
 
 on:
@@ -33,6 +33,43 @@ jobs:
           rm -rf android
           npx cap add android
           npx cap sync android
+
+      - name: Patch AndroidManifest android:exported
+        run: |
+          python3 - << 'PYEOF'
+          import os, re, xml.etree.ElementTree as ET
+
+          ANDROID_NS = "http://schemas.android.com/apk/res/android"
+          EXPORTED_ATTR = "{" + ANDROID_NS + "}exported"
+          TARGET_TAGS = {"activity", "activity-alias", "service", "receiver"}
+          SKIP_DIRS = {"build", ".gradle", ".git", "node_modules", "output_apk"}
+
+          for root_dir, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+              for fname in files:
+                  if fname != "AndroidManifest.xml":
+                      continue
+                  fpath = os.path.join(root_dir, fname)
+                  with open(fpath, "r", encoding="utf-8") as fh:
+                      raw = fh.read()
+                  ET.register_namespace("android", ANDROID_NS)
+                  for prefix, uri in re.findall(r'xmlns:([A-Za-z0-9_.-]+)="([^"]+)"', raw):
+                      ET.register_namespace(prefix, uri)
+                  tree = ET.parse(fpath)
+                  manifest = tree.getroot()
+                  changed = 0
+                  for elem in manifest.iter():
+                      tag = elem.tag.split("}")[-1]
+                      if tag in TARGET_TAGS and elem.find("intent-filter") is not None:
+                          if EXPORTED_ATTR not in elem.attrib:
+                              elem.set(EXPORTED_ATTR, "true")
+                              changed += 1
+                  if changed > 0:
+                      tree.write(fpath, encoding="utf-8", xml_declaration=True)
+                      print("Patched " + str(changed) + " component(s) in " + fpath)
+                  else:
+                      print("Manifest already compliant: " + fpath)
+          PYEOF
 
       - name: Compile Real Debug APK
         run: |
