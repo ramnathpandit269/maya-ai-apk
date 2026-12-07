@@ -1,6 +1,6 @@
 {
-  "name": "Maya AI",
-  "description": "Offline-first Hindi & Hinglish personal voice AI assistant with floating cyber-neural orb overlay, custom avatar mode, speed-dial calling, app shortcuts, and Android project ZIP export.",
+  "name": "Maya",
+  "description": "Maya — Personal Cyber AI Voice Assistant with offline-first intelligence, hybrid Gemini & ElevenLabs voice engine, and smart call/task scheduling.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
