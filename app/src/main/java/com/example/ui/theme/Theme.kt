@@ -3,42 +3,34 @@ package com.example.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 
-private val MayaCyberColorScheme = darkColorScheme(
-    primary = ElectricCyan,
-    onPrimary = VoidBlack,
-    primaryContainer = CobaltContainer,
-    onPrimaryContainer = HudTextPrimary,
-    secondary = NeuralEmerald,
-    onSecondary = VoidBlack,
-    secondaryContainer = Color(0xFF0A3229),
-    onSecondaryContainer = Color(0xFFA7F3D0),
-    tertiary = AmberPulse,
-    onTertiary = VoidBlack,
-    tertiaryContainer = Color(0xFF3E2908),
-    onTertiaryContainer = Color(0xFFFDE68A),
-    background = VoidBlack,
-    onBackground = HudTextPrimary,
-    surface = PanelDark,
-    onSurface = HudTextPrimary,
-    surfaceVariant = GlassElevated,
-    onSurfaceVariant = HudTextSecondary,
-    outline = HudOutline,
-    outlineVariant = CyanBorder,
-    error = DangerRed,
-    onError = Color.White,
-    errorContainer = Color(0xFF450A0A),
-    onErrorContainer = Color(0xFFFECACA)
+private val MayaDarkColorScheme = darkColorScheme(
+    primary = CyberCyan,
+    onPrimary = CyberVoid,
+    primaryContainer = CyberSurfaceElevated,
+    onPrimaryContainer = CyberTextPrimary,
+    secondary = CyberTurquoise,
+    onSecondary = CyberVoid,
+    secondaryContainer = CyberSurface,
+    onSecondaryContainer = CyberTextPrimary,
+    tertiary = CyberBlue,
+    onTertiary = CyberTextPrimary,
+    background = CyberVoid,
+    onBackground = CyberTextPrimary,
+    surface = CyberDeep,
+    onSurface = CyberTextPrimary,
+    surfaceVariant = CyberSurface,
+    onSurfaceVariant = CyberTextSecondary,
+    outline = CyberBorder,
+    error = CyberDanger,
+    onError = CyberTextPrimary
 )
 
 @Composable
-fun MayaHudTheme(
-    content: @Composable () -> Unit
-) {
+fun MayaTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = MayaCyberColorScheme,
-        typography = Typography,
+        colorScheme = MayaDarkColorScheme,
+        typography = MayaTypography,
         content = content
     )
 }
