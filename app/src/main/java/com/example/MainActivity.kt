@@ -91,6 +91,7 @@ import com.example.ui.components.LiveCountdownTaskCard
 import com.example.ui.components.MayaBottomCommandBar
 import com.example.ui.components.MayaCyberOrb
 import com.example.ui.components.MayaHistoryDrawer
+import com.example.ui.components.MayaScreenRimVisualizer
 import com.example.ui.components.MayaSettingsOverlay
 import com.example.ui.components.QuickCommandChips
 import com.example.ui.theme.CyberAmber
@@ -580,6 +581,14 @@ private fun MayaAppRoot(viewModel: MayaViewModel) {
                 }
             )
         }
+
+        // Gemini-style animated multi-color rim visualizer when Maya is awake, listening, or speaking
+        MayaScreenRimVisualizer(
+            orbState = state.orbState,
+            isLiveMode = state.isLiveMode,
+            audioLevel = state.audioLevel,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 
