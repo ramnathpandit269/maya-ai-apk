@@ -1,4 +1,4 @@
-# Build-ID: 1796625659683
+# Build-ID: 1796625724211
 name: Build Android APK
 
 on:
@@ -24,9 +24,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Install Capacitor Dependencies
         run: npm install
