@@ -1,5 +1,5 @@
-# Build-ID: 1796691691670
-# Package-ID: com.maya.ai
+# Build-ID: 1796692980424
+# Package-ID: com.akshay.app.mayaaiapk
 name: Build Android APK
 
 on:
@@ -154,29 +154,49 @@ jobs:
           def sanitize_signing(text):
               cleaned = strip_gradle_blocks(text, [
                   re.compile(r'(?:android\.)?signingConfigs\s*\{'),
-                  re.compile(r"create\s*\(\s*['\"]debugConfig['\"]\s*\)\s*\{"),
+                  re.compile(r'(?:android\.)?signingConfigs\s*\.\s*(?:create|maybeCreate|register|named|getByName)\s*\([^)\n]*\)\s*\{'),
+                  re.compile(r"(?:create|maybeCreate|register|named)\s*\(\s*['\"](?:debugConfig|release)['\"]\s*\)\s*\{"),
                   re.compile(r'debugConfig\s*\{'),
               ])
-              drop_re = re.compile(r'\b(signingConfig|signingConfigs|debugConfig|storeFile|storePassword|keyAlias|keyPassword)\b')
+              drop_re = re.compile(r'\b(signingConfig|signingConfigs|debugConfig|storeFile|storePassword|keyAlias|keyPassword)\b|debug\.keystore')
               res = []
               skip_cont = False
+              skip_parens = 0
               for line in cleaned.replace("\r\n", "\n").split("\n"):
                   tr = line.strip()
+                  code = line.split("//")[0]
+                  tr_code = code.rstrip()
                   if skip_cont:
-                      skip_cont = tr.endswith("=") or tr.endswith("(")
+                      skip_parens += code.count("(") - code.count(")")
+                      skip_cont = skip_parens > 0 or tr_code.endswith("=") or tr_code.endswith("(")
                       continue
                   if tr.startswith("//") or tr.startswith("/*") or tr.startswith("*"):
                       res.append(line)
                       continue
-                  code = line.split("//")[0]
                   if drop_re.search(code):
-                      if code.rstrip().endswith("="):
+                      delta = code.count("(") - code.count(")")
+                      if delta > 0 or tr_code.endswith("=") or tr_code.endswith("("):
+                          skip_parens = max(0, delta)
                           skip_cont = True
                       continue
                   res.append(line)
               return re.sub(r'\n{3,}', '\n\n', "\n".join(res))
 
-          APP_ID = "com.maya.ai"
+          SKIP_GRADLE_DIRS = {"build", ".gradle", ".git", "node_modules", "output_apk"}
+          for root_dir, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in SKIP_GRADLE_DIRS]
+              for fname in files:
+                  if fname.endswith(".gradle") or fname.endswith(".gradle.kts"):
+                      gpath = os.path.join(root_dir, fname)
+                      with open(gpath, "r", encoding="utf-8") as fh:
+                          raw_g = fh.read()
+                      clean_g = sanitize_signing(raw_g)
+                      if clean_g != raw_g:
+                          with open(gpath, "w", encoding="utf-8") as fh:
+                              fh.write(clean_g)
+                          print("Sanitized custom signing in " + gpath)
+
+          APP_ID = "com.akshay.app.mayaaiapk"
           for candidate in ("app/build.gradle", "app/build.gradle.kts"):
               if not os.path.isfile(candidate):
                   continue
