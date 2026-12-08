@@ -1,5 +1,5 @@
-# Build-ID: 1796652835168
-# Package-ID: com.akshay.app.mayaaiapk
+# Build-ID: 1796691691670
+# Package-ID: com.maya.ai
 name: Build Android APK
 
 on:
@@ -31,12 +31,158 @@ jobs:
           python3 - << 'PYEOF'
           import os, re, xml.etree.ElementTree as ET
 
-          APP_ID = "com.akshay.app.mayaaiapk"
+          def strip_gradle_blocks(text, block_patterns):
+              n = len(text)
+              out = []
+              i = 0
+              in_lc = False
+              in_bc = False
+              quote = None
+              while i < n:
+                  ch = text[i]
+                  nxt = text[i + 1] if i + 1 < n else ""
+                  if in_lc:
+                      out.append(ch)
+                      if ch == "\n":
+                          in_lc = False
+                      i += 1
+                      continue
+                  if in_bc:
+                      out.append(ch)
+                      if ch == "*" and nxt == "/":
+                          out.append(nxt)
+                          in_bc = False
+                          i += 2
+                      else:
+                          i += 1
+                      continue
+                  if quote is not None:
+                      out.append(ch)
+                      if ch == "\\" and i + 1 < n:
+                          out.append(nxt)
+                          i += 2
+                          continue
+                      if ch == quote:
+                          quote = None
+                      i += 1
+                      continue
+                  if ch == "/" and nxt == "/":
+                      in_lc = True
+                      out.append("//")
+                      i += 2
+                      continue
+                  if ch == "/" and nxt == "*":
+                      in_bc = True
+                      out.append("/*")
+                      i += 2
+                      continue
+                  if ch in ('"', "'"):
+                      quote = ch
+                      out.append(ch)
+                      i += 1
+                      continue
+                  if i == 0 or text[i - 1] == "\n":
+                      j = i
+                      while j < n and text[j] in (" ", "\t"):
+                          j += 1
+                      rest = text[j:j + 80]
+                      matched = None
+                      for pat in block_patterns:
+                          m = pat.match(rest)
+                          if m:
+                              matched = m
+                              break
+                      if matched is not None:
+                          k = j + matched.end() - 1
+                          depth = 0
+                          iq = None
+                          ilc = False
+                          ibc = False
+                          while k < n:
+                              c = text[k]
+                              cn = text[k + 1] if k + 1 < n else ""
+                              if ilc:
+                                  if c == "\n":
+                                      ilc = False
+                                  k += 1
+                                  continue
+                              if ibc:
+                                  if c == "*" and cn == "/":
+                                      ibc = False
+                                      k += 2
+                                  else:
+                                      k += 1
+                                  continue
+                              if iq is not None:
+                                  if c == "\\" and k + 1 < n:
+                                      k += 2
+                                      continue
+                                  if c == iq:
+                                      iq = None
+                                  k += 1
+                                  continue
+                              if c == "/" and cn == "/":
+                                  ilc = True
+                                  k += 2
+                                  continue
+                              if c == "/" and cn == "*":
+                                  ibc = True
+                                  k += 2
+                                  continue
+                              if c in ('"', "'"):
+                                  iq = c
+                                  k += 1
+                                  continue
+                              if c == "{":
+                                  depth += 1
+                              elif c == "}":
+                                  depth -= 1
+                                  if depth == 0:
+                                      k += 1
+                                      if k < n and text[k] == "\r":
+                                          k += 1
+                                      if k < n and text[k] == "\n":
+                                          k += 1
+                                      break
+                              k += 1
+                          i = k
+                          continue
+                  out.append(ch)
+                  i += 1
+              return "".join(out)
+
+          def sanitize_signing(text):
+              cleaned = strip_gradle_blocks(text, [
+                  re.compile(r'(?:android\.)?signingConfigs\s*\{'),
+                  re.compile(r"create\s*\(\s*['\"]debugConfig['\"]\s*\)\s*\{"),
+                  re.compile(r'debugConfig\s*\{'),
+              ])
+              drop_re = re.compile(r'\b(signingConfig|signingConfigs|debugConfig|storeFile|storePassword|keyAlias|keyPassword)\b')
+              res = []
+              skip_cont = False
+              for line in cleaned.replace("\r\n", "\n").split("\n"):
+                  tr = line.strip()
+                  if skip_cont:
+                      skip_cont = tr.endswith("=") or tr.endswith("(")
+                      continue
+                  if tr.startswith("//") or tr.startswith("/*") or tr.startswith("*"):
+                      res.append(line)
+                      continue
+                  code = line.split("//")[0]
+                  if drop_re.search(code):
+                      if code.rstrip().endswith("="):
+                          skip_cont = True
+                      continue
+                  res.append(line)
+              return re.sub(r'\n{3,}', '\n\n', "\n".join(res))
+
+          APP_ID = "com.maya.ai"
           for candidate in ("app/build.gradle", "app/build.gradle.kts"):
               if not os.path.isfile(candidate):
                   continue
               with open(candidate, "r", encoding="utf-8") as fh:
-                  lines = fh.readlines()
+                  raw_gradle = fh.read()
+              lines = sanitize_signing(raw_gradle).splitlines(True)
               out = []
               replaced = False
               for line in lines:
@@ -64,7 +210,7 @@ jobs:
                   out = new_out
               with open(candidate, "w", encoding="utf-8") as fh:
                   fh.writelines(out)
-              print("Updated applicationId -> " + APP_ID + " in " + candidate)
+              print("Updated applicationId -> " + APP_ID + " & sanitized signing in " + candidate)
 
           ANDROID_NS = "http://schemas.android.com/apk/res/android"
           EXPORTED_ATTR = "{" + ANDROID_NS + "}exported"
@@ -118,10 +264,13 @@ jobs:
           cp "$RAW_APK" output_apk/app-unsigned.apk
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BUILD_TOOLS=$(ls -d "$SDK_ROOT"/build-tools/* | sort -V | tail -n 1)
-          rm -f /tmp/debug.keystore
-          keytool -genkey -v -keystore /tmp/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          ANDROID_DEBUG_KS="$HOME/.android/debug.keystore"
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$ANDROID_DEBUG_KS" ]; then
+            keytool -genkey -v -keystore "$ANDROID_DEBUG_KS" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
           "$BUILD_TOOLS/zipalign" -v -p 4 output_apk/app-unsigned.apk output_apk/app-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks /tmp/debug.keystore --ks-pass pass:android --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out output_apk/app-debug.apk output_apk/app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks "$ANDROID_DEBUG_KS" --ks-pass pass:android --key-pass pass:android --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out output_apk/app-debug.apk output_apk/app-aligned.apk
           "$BUILD_TOOLS/apksigner" verify output_apk/app-debug.apk
 
       - name: Upload Real APK Artifact
