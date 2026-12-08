@@ -94,6 +94,7 @@ fun MayaSettingsOverlay(
     onPickAvatarPhoto: () -> Unit,
     onResetAvatar: () -> Unit,
     onSaveGeminiKey: (String) -> Unit,
+    onSaveAssistantName: (String) -> Unit,
     onSaveVoiceSettings: (String, String, VoiceEngineMode) -> Unit,
     onTestVoice: () -> Unit,
     onAddMemory: (String) -> Unit,
@@ -103,6 +104,7 @@ fun MayaSettingsOverlay(
 ) {
     BackHandler(onBack = onClose)
 
+    var assistantNameInput by remember(settings.assistantName) { mutableStateOf(settings.assistantName) }
     var geminiInput by remember(settings.geminiApiKey) { mutableStateOf(settings.geminiApiKey) }
     var showGeminiKey by remember { mutableStateOf(false) }
 
@@ -222,6 +224,37 @@ fun MayaSettingsOverlay(
                                 Text("रीसेट", color = CyberTextSecondary)
                             }
                         }
+                    }
+                }
+            }
+
+            // 1B. Assistant Name / Wake-Word
+            SettingsSectionCard(
+                title = "असिस्टेंट नाम / वेक-वर्ड",
+                icon = Icons.Filled.Assistant
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CyberTextField(
+                        value = assistantNameInput,
+                        onValueChange = { assistantNameInput = it },
+                        label = "असिस्टेंट नाम (डिफ़ॉल्ट: Maya)",
+                        isSecret = false,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("assistant_name_input")
+                    )
+                    Button(
+                        onClick = { onSaveAssistantName(assistantNameInput) },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CyberCyan,
+                            contentColor = CyberVoid
+                        ),
+                        modifier = Modifier.testTag("save_assistant_name_button")
+                    ) {
+                        Text("सेव", fontWeight = FontWeight.Bold)
                     }
                 }
             }

@@ -27,6 +27,7 @@ class MayaLocalStore(private val context: Context) {
         val mode = runCatching { VoiceEngineMode.valueOf(modeName) }
             .getOrDefault(VoiceEngineMode.AUTO)
         return MayaSettings(
+            assistantName = prefs.getString(KEY_ASSISTANT_NAME, "Maya")?.ifBlank { "Maya" } ?: "Maya",
             geminiApiKey = prefs.getString(KEY_GEMINI_API_KEY, "") ?: "",
             elevenLabsApiKey = prefs.getString(KEY_ELEVENLABS_API_KEY, "") ?: "",
             elevenLabsVoiceId = prefs.getString(KEY_ELEVENLABS_VOICE_ID, DEFAULT_VOICE_ID)
@@ -38,6 +39,7 @@ class MayaLocalStore(private val context: Context) {
 
     fun saveSettings(settings: MayaSettings) {
         prefs.edit()
+            .putString(KEY_ASSISTANT_NAME, settings.assistantName.trim().ifBlank { "Maya" })
             .putString(KEY_GEMINI_API_KEY, settings.geminiApiKey.trim())
             .putString(KEY_ELEVENLABS_API_KEY, settings.elevenLabsApiKey.trim())
             .putString(
@@ -213,12 +215,13 @@ class MayaLocalStore(private val context: Context) {
     private fun defaultMemories(): List<MemoryItem> = listOf(
         MemoryItem(
             id = "creator_core_memory",
-            text = "मुझे अक्षय बॉस ने बनाया है। मैं उनकी निजी साइबर AI असिस्टेंट माया हूँ।"
+            text = "मुझे अक्षय बॉस (अक्षय कुमार प्रजापति) ने बनाया है। मैं उनकी निजी साइबर AI असिस्टेंट माया हूँ।"
         )
     )
 
     companion object {
         private const val PREFS_NAME = "maya_local_vault"
+        private const val KEY_ASSISTANT_NAME = "assistant_name"
         private const val KEY_GEMINI_API_KEY = "gemini_api_key"
         private const val KEY_ELEVENLABS_API_KEY = "elevenlabs_api_key"
         private const val KEY_ELEVENLABS_VOICE_ID = "elevenlabs_voice_id"

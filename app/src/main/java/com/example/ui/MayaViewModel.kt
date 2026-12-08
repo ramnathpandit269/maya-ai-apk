@@ -47,6 +47,7 @@ data class MayaUiState(
     val speakingMessageId: String? = null,
     val statusNotice: String? = null,
     val isOverlayRunning: Boolean = false,
+    val requestContactsPermission: Boolean = false,
     val currentTimeMillis: Long = System.currentTimeMillis()
 ) {
     val activeSession: ChatSession?
@@ -111,6 +112,8 @@ class MayaViewModel(application: Application) : AndroidViewModel(application) {
         if (loadedSessions.isEmpty()) {
             localStore.saveSessions(initialSessions)
         }
+
+        speechController.setAssistantName(savedSettings.assistantName)
 
         _uiState.update {
             it.copy(
@@ -239,6 +242,10 @@ class MayaViewModel(application: Application) : AndroidViewModel(application) {
                 val updatedTasks = (_uiState.value.tasks + reply.createdTask).sortedBy { it.triggerAtMillis }
                 localStore.saveTasks(updatedTasks)
                 _uiState.update { it.copy(tasks = updatedTasks) }
+            }
+
+            if (reply.needsContactsPermission) {
+                _uiState.update { it.copy(requestContactsPermission = true) }
             }
 
             val assistantMsg = ChatMessage(
@@ -500,7 +507,18 @@ class MayaViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateSettings(newSettings: MayaSettings) {
         localStore.saveSettings(newSettings)
+        speechController.setAssistantName(newSettings.assistantName)
         _uiState.update { it.copy(settings = newSettings) }
+    }
+
+    fun updateAssistantName(name: String) {
+        val cleaned = name.trim().ifBlank { "Maya" }
+        updateSettings(_uiState.value.settings.copy(assistantName = cleaned))
+        showNotice("असिस्टेंट नाम '$cleaned' सेव हो गया।")
+    }
+
+    fun clearContactsPermissionRequest() {
+        _uiState.update { it.copy(requestContactsPermission = false) }
     }
 
     fun updateGeminiKey(key: String) {

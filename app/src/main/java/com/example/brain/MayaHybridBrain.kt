@@ -9,7 +9,8 @@ data class BrainReply(
     val text: String,
     val badge: String,
     val newMemoryText: String? = null,
-    val createdTask: ScheduledTask? = null
+    val createdTask: ScheduledTask? = null,
+    val needsContactsPermission: Boolean = false
 )
 
 class MayaHybridBrain(
@@ -35,7 +36,8 @@ class MayaHybridBrain(
                 text = offlineHandled.replyText,
                 badge = offlineHandled.badge,
                 newMemoryText = offlineHandled.newMemoryText,
-                createdTask = offlineHandled.createdTask
+                createdTask = offlineHandled.createdTask,
+                needsContactsPermission = offlineHandled.needsContactsPermission
             )
         }
 

@@ -166,6 +166,7 @@ class MainActivity : ComponentActivity() {
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent == null) return
         if (intent.getBooleanExtra(MayaOverlayService.EXTRA_START_LISTENING, false) ||
+            intent.getBooleanExtra(MayaOverlayService.EXTRA_AUTO_LISTEN, false) ||
             intent.action == Intent.ACTION_ASSIST
         ) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
@@ -223,6 +224,24 @@ private fun MayaAppRoot(viewModel: MayaViewModel) {
         }
         if (perms.isNotEmpty()) {
             permissionsLauncher.launch(perms.toTypedArray())
+        }
+    }
+
+    // Dedicated contacts permission launcher if user tries calling by name before granting
+    val contactsPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            viewModel.showNotice("Contacts परमिशन मिल गई — अब दोबारा नाम बोलें।")
+        } else {
+            viewModel.showNotice("नाम से कॉल लगाने के लिए Contacts परमिशन आवश्यक है।")
+        }
+    }
+
+    LaunchedEffect(state.requestContactsPermission) {
+        if (state.requestContactsPermission) {
+            viewModel.clearContactsPermissionRequest()
+            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
         }
     }
 
@@ -331,6 +350,7 @@ private fun MayaAppRoot(viewModel: MayaViewModel) {
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                     topBar = {
                         MayaTopBar(
+                            assistantName = state.settings.assistantName,
                             orbState = state.orbState,
                             isLiveMode = state.isLiveMode,
                             onOpenDrawer = { scope.launch { drawerState.open() } },
@@ -548,6 +568,7 @@ private fun MayaAppRoot(viewModel: MayaViewModel) {
                 },
                 onResetAvatar = { viewModel.resetDefaultAvatar() },
                 onSaveGeminiKey = { viewModel.updateGeminiKey(it) },
+                onSaveAssistantName = { viewModel.updateAssistantName(it) },
                 onSaveVoiceSettings = { key, voiceId, mode ->
                     viewModel.updateElevenLabsSettings(key, voiceId, mode)
                 },
@@ -602,6 +623,7 @@ private fun MayaAppRoot(viewModel: MayaViewModel) {
 
 @Composable
 private fun MayaTopBar(
+    assistantName: String,
     orbState: MayaOrbState,
     isLiveMode: Boolean,
     onOpenDrawer: () -> Unit,
@@ -656,7 +678,7 @@ private fun MayaTopBar(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Maya",
+                text = assistantName.ifBlank { "Maya" },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = CyberTextPrimary

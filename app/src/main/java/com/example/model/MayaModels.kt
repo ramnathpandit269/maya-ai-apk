@@ -16,6 +16,7 @@ enum class VoiceEngineMode(val labelHi: String, val shortLabel: String) {
 }
 
 data class MayaSettings(
+    val assistantName: String = "Maya",
     val geminiApiKey: String = "",
     val elevenLabsApiKey: String = "",
     val elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM",

@@ -36,6 +36,11 @@ class MayaSpeechController(
 
     private var liveModeActive = false
     private var isPausedForSpeech = false
+    private var customAssistantName = "Maya"
+
+    fun setAssistantName(name: String) {
+        customAssistantName = name.trim().ifBlank { "Maya" }
+    }
 
     fun isAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(context)
 
@@ -238,10 +243,24 @@ class MayaSpeechController(
     )
 
     private fun parseWakeWord(primary: String, allAlternatives: List<String>): WakeParseResult {
-        val exactWakeSet = setOf(
-            "माया", "हे माया", "हेलो माया", "अरे माया", "ओके माया",
-            "maya", "maaya", "hey maya", "hi maya", "hello maya", "ok maya"
-        )
+        val customLower = customAssistantName.trim().lowercase(Locale.getDefault())
+        val exactWakeSet = buildSet {
+            addAll(
+                listOf(
+                    "माया", "हे माया", "हेलो माया", "अरे माया", "ओके माया",
+                    "maya", "maaya", "hey maya", "hi maya", "hello maya", "ok maya"
+                )
+            )
+            if (customLower.isNotBlank()) {
+                add(customLower)
+                add("hey $customLower")
+                add("hi $customLower")
+                add("hello $customLower")
+                add("ok $customLower")
+                add("हे $customLower")
+                add("हेलो $customLower")
+            }
+        }
 
         val candidates = (listOf(primary) + allAlternatives).map { it.trim() }.filter { it.isNotBlank() }
         for (candidate in candidates) {
@@ -253,8 +272,9 @@ class MayaSpeechController(
             }
         }
 
+        val escapedCustom = Regex.escape(customLower)
         val prefixPattern = Regex(
-            "^(?:हे\\s+माया|हेलो\\s+माया|अरे\\s+माया|ओके\\s+माया|माया|hey\\s+maya|hi\\s+maya|hello\\s+maya|ok\\s+maya|maya|maaya)[,\\s]+(.+)$",
+            "^(?:हे\\s+माया|हेलो\\s+माया|अरे\\s+माया|ओके\\s+माया|माया|hey\\s+maya|hi\\s+maya|hello\\s+maya|ok\\s+maya|maya|maaya|हे\\s+$escapedCustom|हेलो\\s+$escapedCustom|hey\\s+$escapedCustom|hi\\s+$escapedCustom|hello\\s+$escapedCustom|ok\\s+$escapedCustom|$escapedCustom)[,\\s]+(.+)$",
             RegexOption.IGNORE_CASE
         )
         val match = prefixPattern.find(primary.trim())

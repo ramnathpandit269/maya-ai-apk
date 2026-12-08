@@ -478,6 +478,7 @@ class MayaOverlayService : Service() {
         const val NOTIFICATION_ID = 7021
         const val ACTION_STOP_OVERLAY = "com.akshay.maya.ACTION_STOP_OVERLAY"
         const val EXTRA_START_LISTENING = "extra_start_listening"
+        const val EXTRA_AUTO_LISTEN = EXTRA_START_LISTENING
 
         private val _isRunning = MutableStateFlow(false)
         val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()

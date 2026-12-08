@@ -14,7 +14,8 @@ data class OfflineResult(
     val replyText: String,
     val badge: String = "ऑफ़लाइन कोर",
     val newMemoryText: String? = null,
-    val createdTask: ScheduledTask? = null
+    val createdTask: ScheduledTask? = null,
+    val needsContactsPermission: Boolean = false
 )
 
 class OfflineCommandEngine(
@@ -111,7 +112,8 @@ class OfflineCommandEngine(
                     if (!ContactAndAppHelper.hasContactsPermission(context)) {
                         return OfflineResult(
                             replyText = "कांटेक्ट खोजने के लिए कृपया Contacts (READ_CONTACTS) परमिशन दें।",
-                            badge = "कॉल कमांड"
+                            badge = "कॉल कमांड",
+                            needsContactsPermission = true
                         )
                     }
                     val contact = ContactAndAppHelper.findContactByName(context, nameCandidate)
@@ -613,6 +615,6 @@ class OfflineCommandEngine(
 
     companion object {
         const val CREATOR_RESPONSE =
-            "मुझे अक्षय बॉस ने बनाया है। मैं उनकी निजी साइबर AI असिस्टेंट माया हूँ।"
+            "मुझे अक्षय बॉस (अक्षय कुमार प्रजापति) ने बनाया है। मैं उनकी निजी साइबर AI असिस्टेंट माया हूँ।"
     }
 }
