@@ -75,11 +75,11 @@ class OfflineCommandEngine(
             val contactMatch = if (number == null) {
                 extractTargetName(normalized)?.let { ContactAndAppHelper.findContactByName(context, it) }
             } else null
-            val finalPhone = number ?: contactMatch?.second
+            val finalPhone = number ?: contactMatch?.phoneNumber
             val msgBody = extractWhatsAppMessageBody(normalized)
             val opened = ContactAndAppHelper.openWhatsApp(context, finalPhone, msgBody)
             return if (opened) {
-                val targetLabel = contactMatch?.first ?: finalPhone ?: "WhatsApp"
+                val targetLabel = contactMatch?.displayName ?: finalPhone ?: "WhatsApp"
                 OfflineResult(
                     replyText = "$targetLabel के लिए WhatsApp खोल रही हूँ।",
                     badge = "WhatsApp कमांड"
@@ -108,20 +108,26 @@ class OfflineCommandEngine(
             } else {
                 val nameCandidate = extractTargetName(normalized)
                 if (!nameCandidate.isNullOrBlank()) {
+                    if (!ContactAndAppHelper.hasContactsPermission(context)) {
+                        return OfflineResult(
+                            replyText = "कांटेक्ट खोजने के लिए कृपया Contacts (READ_CONTACTS) परमिशन दें।",
+                            badge = "कॉल कमांड"
+                        )
+                    }
                     val contact = ContactAndAppHelper.findContactByName(context, nameCandidate)
                     if (contact != null) {
-                        val ok = TaskScheduler.triggerPhoneCall(context, contact.second)
+                        val ok = TaskScheduler.triggerPhoneCall(context, contact.phoneNumber)
                         return OfflineResult(
                             replyText = if (ok) {
-                                "${contact.first} (${contact.second}) को कॉल लगा रही हूँ।"
+                                "${contact.displayName} (${contact.phoneNumber}) को कॉल लगा रही हूँ।"
                             } else {
-                                "${contact.first} को कॉल लगाने में समस्या आई।"
+                                "${contact.displayName} को कॉल लगाने में समस्या आई।"
                             },
                             badge = "कॉल कमांड"
                         )
                     } else {
                         return OfflineResult(
-                            replyText = "'$nameCandidate' नाम का कॉन्टैक्ट नहीं मिला। कृपया सही नंबर बोलें या Contacts परमिशन दें।",
+                            replyText = "'$nameCandidate' नाम का कोई कांटेक्ट फ़ोन में नहीं मिला। कृपया पूरा नाम या नंबर बोलें।",
                             badge = "कॉल कमांड"
                         )
                     }
@@ -129,7 +135,21 @@ class OfflineCommandEngine(
             }
         }
 
-        // 7. Open Apps ("YouTube खोलो", "open camera", etc.)
+        // 7. YouTube search & play command ("YouTube खोलो और [गाने का नाम] सर्च करो" / "YouTube पर [गाने का नाम] चलाओ")
+        val youtubeQuery = extractYouTubeSearchQuery(normalized, lower)
+        if (youtubeQuery != null) {
+            val opened = ContactAndAppHelper.openYouTubeSearch(context, youtubeQuery)
+            return OfflineResult(
+                replyText = if (opened) {
+                    "YouTube पर \"$youtubeQuery\" सर्च करके चला रही हूँ।"
+                } else {
+                    "YouTube खोलने में समस्या आई। कृपया जांचें कि ब्राउज़र या YouTube ऐप उपलब्ध है।"
+                },
+                badge = "YouTube सर्च"
+            )
+        }
+
+        // 8. Open Apps ("YouTube खोलो", "open camera", etc.)
         if (isOpenAppIntent(lower)) {
             val openedApp = ContactAndAppHelper.openAppByQuery(context, lower)
             if (openedApp != null) {
@@ -307,8 +327,8 @@ class OfflineCommandEngine(
             ContactAndAppHelper.findContactByName(context, extractedName)
         } else null
 
-        val finalPhone = extractedPhone ?: resolvedContact?.second.orEmpty()
-        val finalName = resolvedContact?.first ?: extractedName.orEmpty()
+        val finalPhone = extractedPhone ?: resolvedContact?.phoneNumber.orEmpty()
+        val finalName = resolvedContact?.displayName ?: extractedName.orEmpty()
 
         val actionType = if (isCallTask) ScheduledActionType.CALL else ScheduledActionType.REMINDER
         val title = when {
@@ -420,17 +440,94 @@ class OfflineCommandEngine(
         return lower.contains("कॉल करो") ||
             lower.contains("कॉल लगाओ") ||
             lower.contains("कॉल कर दो") ||
+            lower.contains("कॉल कीजिए") ||
+            lower.contains("कॉल मिलाओ") ||
             lower.contains("फ़ोन करो") ||
             lower.contains("फोन करो") ||
+            lower.contains("फ़ोन लगाओ") ||
+            lower.contains("फोन लगाओ") ||
+            lower.contains("फोन मिलाओ") ||
             lower.contains("डायल करो") ||
             lower.startsWith("call ") ||
             lower.contains(" call ") ||
             lower.startsWith("dial ")
     }
 
+    private fun extractYouTubeSearchQuery(normalized: String, lower: String): String? {
+        val mentionsYouTube = lower.contains("youtube") || lower.contains("यूट्यूब") || lower.contains("यू ट्यूब")
+        if (!mentionsYouTube) return null
+
+        val hasSearchOrPlayVerb = lower.contains("सर्च") ||
+            lower.contains("खोज") ||
+            lower.contains("चला") ||
+            lower.contains("बजा") ||
+            lower.contains("दिखा") ||
+            lower.contains("लगा") ||
+            lower.contains("search") ||
+            lower.contains("play") ||
+            lower.contains("chalao") ||
+            lower.contains("bajao") ||
+            lower.contains("sunao") ||
+            lower.contains("सुनाओ")
+        if (!hasSearchOrPlayVerb) return null
+
+        val patterns = listOf(
+            // "YouTube खोलो और [गाने का नाम] सर्च करो / चलाओ"
+            Regex(
+                "(?:youtube|यूट्यूब|यू\\s*ट्यूब)\\s*(?:ऐप\\s*)?(?:खोलो|खोल\\s*दो|ओपन\\s*करो|open\\s*(?:करो)?)?\\s*(?:और|and|फिर)?\\s*(.+?)\\s*(?:सर्च\\s*करो|सर्च\\s*कर\\s*दो|खोजो|चलाओ|चला\\s*दो|बजाओ|सुनाओ|दिखाओ|search\\s*करो|play\\s*करो|chalao|bajao|search|play)$",
+                RegexOption.IGNORE_CASE
+            ),
+            // "YouTube पर/में [गाने का नाम] चलाओ/सर्च करो"
+            Regex(
+                "(?:youtube|यूट्यूब|यू\\s*ट्यूब)\\s*(?:पर|में|pe|par|me|in|on)\\s+(.+?)\\s*(?:सर्च\\s*करो|सर्च\\s*कर\\s*दो|खोजो|चलाओ|चला\\s*दो|बजाओ|सुनाओ|दिखाओ|लगाओ|chalao|bajao|search|play)?$",
+                RegexOption.IGNORE_CASE
+            ),
+            // "play/search [song] on YouTube"
+            Regex(
+                "^(?:open\\s+youtube\\s+and\\s+)?(?:play|search\\s+for|search)\\s+(.+?)\\s+(?:on|in)\\s+(?:youtube|यूट्यूब)$",
+                RegexOption.IGNORE_CASE
+            ),
+            // "[song] YouTube पर चलाओ/सर्च करो"
+            Regex(
+                "^(.+?)\\s+(?:youtube|यूट्यूब|यू\\s*ट्यूब)\\s*(?:पर|में|pe|par|me|on)\\s*(?:सर्च\\s*करो|खोजो|चलाओ|बजाओ|सुनाओ|दिखाओ|search|play)?$",
+                RegexOption.IGNORE_CASE
+            )
+        )
+
+        for (pattern in patterns) {
+            val match = pattern.find(normalized.trim())
+            if (match != null) {
+                val candidate = cleanYouTubeQuery(match.groupValues[1])
+                if (candidate.isNotBlank()) return candidate
+            }
+        }
+
+        // Generic fallback cleanup if YouTube + search/play verb both exist
+        val fallbackClean = cleanYouTubeQuery(
+            normalized.replace(
+                Regex("(?i)(?:youtube|यूट्यूब|यू\\s*ट्यूब|माया|maya|खोलो|खोल\\s*दो|और|पर|में|सर्च\\s*करो|सर्च|चलाओ|बजाओ|सुनाओ|दिखाओ|open|and|on|in|search|play)"),
+                " "
+            )
+        )
+        return fallbackClean.takeIf { it.length >= 2 }
+    }
+
+    private fun cleanYouTubeQuery(raw: String): String {
+        return raw
+            .replace(Regex("(?i)^(?:गाना|सॉन्ग|song|video|वीडियो)\\s+"), "")
+            .replace(Regex("(?i)\\s+(?:गाना|सॉन्ग|वीडियो)$"), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    }
+
     private fun extractTargetName(normalized: String): String? {
         val cleaned = normalized
-            .replace(Regex("(?i)(माया|maya|कृपया|please|जल्दी|अभी|पर|को|कॉल करो|कॉल लगाओ|कॉल कर दो|कॉल|फ़ोन करो|फोन करो|डायल करो|व्हाट्सएप|whatsapp|मैसेज|message|भेजो|send|call|dial)"), " ")
+            .replace(
+                Regex(
+                    "(?i)(?:को\\s+कॉल\\s+करो|पर\\s+कॉल\\s+करो|को\\s+कॉल\\s+लगाओ|पर\\s+कॉल\\s+लगाओ|को\\s+फोन\\s+करो|को\\s+फ़ोन\\s+करो|को\\s+डायल\\s+करो|माया|maya|कृपया|please|जल्दी|अभी|पर|को|कॉल\\s*करो|कॉल\\s*लगाओ|कॉल\\s*कर\\s*दो|कॉल\\s*कीजिए|कॉल\\s*मिलाओ|कॉल|फ़ोन\\s*करो|फोन\\s*करो|फ़ोन\\s*लगाओ|फोन\\s*लगाओ|फोन\\s*मिलाओ|डायल\\s*करो|व्हाट्सएप|whatsapp|मैसेज|message|भेजो|send|call|dial)"
+                ),
+                " "
+            )
             .replace(Regex("\\s+"), " ")
             .trim()
         return cleaned.takeIf { it.length >= 2 }
